@@ -62,3 +62,15 @@ button{cursor:pointer}
 .logo{font-family:Fraunces,Georgia,serif;font-weight:600!important;letter-spacing:-.01em!important}
 header{border-bottom:2px solid var(--brass)}
 .ticket{background:linear-gradient(160deg,#e3c98c,#c9a65c)}
+
+/* Motion: gentle, quick, and off for people who prefer less motion */
+@keyframes cq-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes cq-pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.02)}}
+.card,.order,.slip,.kpi,.panel,.item{animation:cq-rise .45s cubic-bezier(.2,.8,.2,1) both}
+.order .ticket,.demo .ticket{animation:cq-pop .6s cubic-bezier(.2,.8,.2,1) both}
+.item:nth-child(2){animation-delay:.03s}.item:nth-child(3){animation-delay:.06s}.item:nth-child(4){animation-delay:.09s}.item:nth-child(5){animation-delay:.12s}
+.btn,.add,.cta,.hb{transition:transform .12s ease,box-shadow .2s ease,background .15s}
+.btn:hover,.cta:hover{transform:translateY(-1px);box-shadow:0 6px 18px #1f3d2b33}
+.add:active,.step button:active{transform:scale(.9)}
+.hero h1,.hero .lead{animation:cq-rise .7s cubic-bezier(.2,.8,.2,1) both}
+.hero .lead{animation-delay:.12s}

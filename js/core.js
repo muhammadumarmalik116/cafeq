@@ -110,3 +110,6 @@ export const ICONS = {
   sandwich: `<svg viewBox="0 0 32 32" ${P}><path d="M4 22L16 6l12 16z"/><path d="M4 22v4h24v-4"/><path d="M9 18h14"/></svg>`,
   bowl: `<svg viewBox="0 0 32 32" ${P}><path d="M4 15h24a12 10 0 0 1-24 0z"/><path d="M12 27h8"/><path d="M10 11c2-3 4-3 6 0s4 3 6 0"/></svg>`,
 };
+
+// Let entrance animations play once, then stop them so live refreshes don't flicker.
+setTimeout(() => { const st = document.createElement('style'); st.textContent = '.card,.order,.slip,.kpi,.panel,.item,.order .ticket{animation:none!important}.slip{animation:none}'; st.id = 'cq-settled'; document.head.append(st); }, 1500);
