@@ -1,6 +1,6 @@
 # CafeQ(cafeq.fervouritsolutions.com)
 
-A smart queue and pre-order system for the university cafe. Students order from their phone, get a token and a live wait time, and staff run every order from one screen.
+Long lines at the university cafeteria waste students' free time, and staff slow things down by typing every order by hand. CafeQ lets students sign up, order from their phone, and receive a token number with an automatic wait-time estimate. Staff see new orders instantly on a live queue and move them from preparing to ready. A counter board shows which tokens can be collected. The wait time is calculated from the orders already waiting, the number of cooks on shift, and how fast the kitchen has performed on its last 20 orders. Cafe owners would pay a monthly subscription because they serve more students faster and cut manual work.
 
 Built on the day for Air Webathon '26.
 
