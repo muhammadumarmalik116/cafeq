@@ -1,4 +1,4 @@
-# CafeQ
+# CafeQ(cafeq.fervouritsolutions.com)
 
 A smart queue and pre-order system for the university cafe. Students order from their phone, get a token and a live wait time, and staff run every order from one screen.
 
