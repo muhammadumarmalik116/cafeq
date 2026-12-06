@@ -98,6 +98,7 @@ export async function todaysOrders() {
 }
 
 // Hand-drawn line icons for menu items, one per kind of food.
+export const OUTLETS = ['Munchies', 'Sip and Spice', 'Slow Pour', 'Mugs and Muffins', 'AU Deli', 'Donuts'];
 const P = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 export const ICONS = {
   cup: `<svg viewBox="0 0 32 32" ${P}><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z"/><path d="M23 14h2a3 3 0 0 1 0 6h-2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/></svg>`,
@@ -108,6 +109,8 @@ export const ICONS = {
   roll: `<svg viewBox="0 0 32 32" ${P}><path d="M5 22L22 5a4 4 0 0 1 5 5L10 27a4 4 0 0 1-5-5z"/><path d="M13 14l5 5M17 10l5 5"/></svg>`,
   burger: `<svg viewBox="0 0 32 32" ${P}><path d="M5 14a11 8 0 0 1 22 0z"/><path d="M4 18h24"/><path d="M5 22h22v1a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/></svg>`,
   sandwich: `<svg viewBox="0 0 32 32" ${P}><path d="M4 22L16 6l12 16z"/><path d="M4 22v4h24v-4"/><path d="M9 18h14"/></svg>`,
+  muffin: `<svg viewBox="0 0 32 32" ${P}><path d="M8 16h16l-2 11H10z"/><path d="M7 16a9 7 0 0 1 18 0"/><path d="M13 21v3M19 21v3"/></svg>`,
+  donut: `<svg viewBox="0 0 32 32" ${P}><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4"/><path d="M10 9l1 1M21 8l-1 2M24 15h-2M9 20l2-1"/></svg>`,
   bowl: `<svg viewBox="0 0 32 32" ${P}><path d="M4 15h24a12 10 0 0 1-24 0z"/><path d="M12 27h8"/><path d="M10 11c2-3 4-3 6 0s4 3 6 0"/></svg>`,
 };
 

@@ -83,6 +83,7 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
     <div class="logo"><img src="img/logo.png" alt="" width="40" height="40">CafeQ <span>Counter · <span id="who"></span></span></div>
     <span class="live"><i id="livedot"></i>Live</span>
     <span class="clock narrow" id="clock"></span>
+    <select class="hb" id="outsel" aria-label="Outlet"></select>
     <button class="hb" id="openbtn"></button>
     <a class="hb" href="insights.html" style="display:inline-flex;align-items:center;text-decoration:none">Owner insights</a>
     <a class="hb" href="board.html" target="_blank" style="display:inline-flex;align-items:center;text-decoration:none">Pickup board ↗</a>
@@ -121,7 +122,7 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 </main>
 
 <script type="module">
-import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, minsSince, toast, chime, live, todaysOrders } from './js/core.js';
+import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, minsSince, toast, chime, live, todaysOrders, OUTLETS } from './js/core.js';
 
 const me = await requireRole('staff');
 if (me) start();
@@ -133,14 +134,19 @@ async function start() {
   let sound = true, mobileLane = 'placed';
   $('#sound').onclick = (e) => { sound = !sound; e.target.setAttribute('aria-pressed', sound); e.target.textContent = sound ? 'Sound on' : 'Sound off'; if (sound) chime(); };
 
-  let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1;
+  let menu = [], orders = [], allOrders = [], menuShown = [], settings = { cooks: 2, open: true }, factor = 1;
+  let outlet = localStorage.getItem('cafeq.staffOutlet') || 'All';
+  $('#outsel').innerHTML = ['All', ...OUTLETS].map((o) => `<option ${o === outlet ? 'selected' : ''} value="${esc(o)}">${o === 'All' ? 'All outlets' : esc(o)}</option>`).join('');
+  $('#outsel').onchange = (e) => { outlet = e.target.value; localStorage.setItem('cafeq.staffOutlet', outlet); load('none'); };
   const known = new Set(); let first = true;
 
   async function load(what = '*') {
     try {
       if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
       if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
-      if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); loadChallan(); }
+      if (what === '*' || what === 'orders') { allOrders = await todaysOrders(); factor = await rpc('speed_factor'); loadChallan(); }
+      orders = outlet === 'All' ? allOrders : allOrders.filter((o) => (o.outlet || 'Munchies') === outlet);
+      menuShown = outlet === 'All' ? menu : menu.filter((m) => (m.outlet || 'Munchies') === outlet);
       // ding on new orders
       const fresh = orders.filter((o) => !known.has(o.id));
       fresh.forEach((o) => known.add(o.id));
@@ -211,7 +217,7 @@ async function start() {
     for (const o of active) for (const i of o.items) sum.set(i.name, (sum.get(i.name) || 0) + i.qty);
     $('#prep').innerHTML = sum.size ? [...sum].sort((a, b) => b[1] - a[1]).map(([n, q]) => `<div><span>${esc(n)}</span><span class="narrow">${q}</span></div>`).join('') : '<p class="hint">Nothing waiting. Enjoy the calm.</p>';
 
-    $('#stock').innerHTML = menu.map((m) => `<label class="${m.available ? '' : 'off'}"><span>${esc(m.name)}</span><input type="checkbox" data-item="${m.id}" ${m.available ? 'checked' : ''} aria-label="${esc(m.name)} available"></label>`).join('');
+    $('#stock').innerHTML = menuShown.map((m) => `<label class="${m.available ? '' : 'off'}"><span>${esc(m.name)}</span><input type="checkbox" data-item="${m.id}" ${m.available ? 'checked' : ''} aria-label="${esc(m.name)} available"></label>`).join('');
     $('#stock').querySelectorAll('input').forEach((i) => i.onchange = () => act('set_item_available', { p_item: +i.dataset.item, p_available: i.checked }, i.checked ? 'Back on the menu' : 'Marked sold out'));
 
     $('#tabsm').innerHTML = LANES.map((l) => `<button aria-pressed="${l.k === mobileLane}" data-l="${l.k}">${l.t.split(' ')[0]} (${orders.filter((o) => o.status === l.k).length})</button>`).join('');
@@ -224,7 +230,7 @@ async function start() {
           const since = l.k === 'ready' ? minsSince(o.ready_at) : minsSince(o.created_at);
           const isLate = l.k !== 'ready' && minsFromNow(o.est_ready_at) < 0;
           return `<article class="slip">
-            <div class="row"><span class="tok narrow">${o.token_no}</span><span><span class="nm">${esc(o.customer_name)}</span><br><span class="who2">${o.customer_role === 'guest' ? 'Visitor' : 'Roll ' + esc(o.customer_roll || '–')}</span></span>
+            <div class="row"><span class="tok narrow">${o.token_no}</span><span><span class="nm">${esc(o.customer_name)}</span><br><span class="who2">${o.customer_role === 'guest' ? 'Visitor' : 'Roll ' + esc(o.customer_roll || '–')}${outlet === 'All' && o.outlet ? ' · ' + esc(o.outlet) : ''}</span></span>
               <span class="age narrow ${isLate ? 'late' : ''}" title="${l.k === 'ready' ? 'Waiting on the counter' : 'Since ordered'}">${Math.floor(since)}m</span></div>
             <ul>${o.items.map((i) => `<li><b>${i.qty}×</b>${esc(i.name)}</li>`).join('')}</ul>
             ${o.pickup_at ? `<div class="note" style="background:#e3efe6">⏰ Pre-order for <b>${new Date(o.pickup_at).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })}</b></div>` : ''}

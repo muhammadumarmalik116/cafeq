@@ -50,6 +50,11 @@ header{background:var(--espresso);color:var(--band-ink);padding:14px 16px 18px}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--line);scrollbar-width:none}
 .cats button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;min-height:42px;font-weight:700;font-size:15px}
 .cats button[aria-pressed=true]{background:var(--espresso);color:#fff;border-color:var(--espresso)}
+.outlets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 4px}
+.outlets button{border:1.5px solid var(--line);background:#fff;border-radius:14px;min-height:52px;padding:6px 8px;font-weight:700;font-size:14px;line-height:1.15}
+.outlets button small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+.outlets button[aria-pressed=true]{background:var(--espresso);color:#fff;border-color:var(--brass);box-shadow:0 0 0 2px #b8964a55}
+.outlets button[aria-pressed=true] small{color:var(--band-mute)}
 h3.sec{margin:18px 16px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
 .list{padding:0 16px}
 .item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -115,6 +120,7 @@ fieldset.pay input{margin-top:4px}
   <div class="closed hidden" id="closed">The cafe has paused new orders for a few minutes.</div>
   <div class="dues hidden" id="dues"></div>
   <section class="mine" id="mine" aria-live="polite"></section>
+  <nav class="outlets" id="outlets" aria-label="Choose an outlet"></nav>
   <nav class="cats" id="cats" aria-label="Menu sections"></nav>
   <div id="menu"></div>
   <div class="hist" id="hist"></div>
@@ -150,7 +156,7 @@ fieldset.pay input{margin-top:4px}
   <button class="btn ghost" id="g-cancel" style="width:100%">Back</button>
 </div></dialog>
 <script type="module">
-import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, clockTime, toast, chime, live, todaysOrders, ICONS } from './js/core.js';
+import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, clockTime, toast, chime, live, todaysOrders, ICONS, OUTLETS } from './js/core.js';
 
 const me = await requireRole(['student', 'guest']);
 if (me) start();
@@ -161,6 +167,7 @@ async function start() {
   $('#out').onclick = logout;
 
   let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1, cat = 'All';
+  let outlet = OUTLETS.includes(localStorage.getItem('cafeq.outlet')) ? localStorage.getItem('cafeq.outlet') : OUTLETS[0];
   const tray = new Map(); // item id -> qty
   const seenStatus = new Map();
 
@@ -174,7 +181,7 @@ async function start() {
     } catch (e) { console.error(e); }
   }
 
-  const active = () => orders.filter((o) => o.status === 'placed' || o.status === 'preparing');
+  const active = (out = outlet) => orders.filter((o) => (o.status === 'placed' || o.status === 'preparing') && (!out || (o.outlet || 'Munchies') === out));
   const prepOf = () => { // same rule the database uses: slowest item, plus a third for every other unit
     let max = 0, sum = 0;
     for (const [id, q] of tray) { const m = menu.find((x) => x.id === id); if (!m) continue; max = Math.max(max, +m.prep_min); sum += q * m.prep_min; }
@@ -210,7 +217,7 @@ async function start() {
       else { head = left > 0 ? `<span class="narrow count">${left}</span> min` : 'Coming up'; sub = (pos <= 0 ? 'You are next' : pos + (pos === 1 ? ' order' : ' orders') + ' ahead of you') + ' · ready about ' + clockTime(o.est_ready_at); }
       return `<article class="order ${o.status === 'ready' ? 'ready' : ''}">
         <div class="ticket"><small>Token</small><span class="narrow">${o.token_no}</span></div>
-        <div><h2>${head}</h2><p>${sub}</p></div>
+        <div><h2>${head}</h2><p>${sub}${o.outlet ? ' · <b style="color:var(--ticket)">' + esc(o.outlet) + '</b>' : ''}</p></div>
         <div class="steps" aria-label="Step ${step} of 3"><span class="on"></span><span class="${step > 1 ? 'on' : ''}"></span><span class="${step > 2 ? 'on' : ''}"></span></div>
         <div class="meta"><span>${items}<br><span class="paytag ${o.paid ? 'ok' : ''}">${o.paid ? 'Paid online' : o.customer_role === 'guest' ? 'Pay ' + rs(o.total) + ' at the counter so we can start' : 'Cash on pickup · ' + rs(o.total)}</span></span>${o.status === 'placed' ? `<button data-cancel="${o.id}">Cancel order</button>` : `<span>${rs(o.total)}</span>`}</div>
       </article>`;
@@ -236,11 +243,18 @@ async function start() {
   }
 
   function renderMenu() {
-    const cats = ['All', ...new Set(menu.map((m) => m.category))];
+    $('#outlets').innerHTML = OUTLETS.map((o) => { const q = active(o).length; return `<button aria-pressed="${o === outlet}" data-out="${esc(o)}">${esc(o)}<small>${q ? q + ' in queue' : 'No wait'}</small></button>`; }).join('');
+    $('#outlets').querySelectorAll('button').forEach((b) => b.onclick = () => {
+      if (b.dataset.out === outlet) return;
+      if (tray.size && !confirm('Switch outlet? Your tray will be emptied.')) return;
+      outlet = b.dataset.out; localStorage.setItem('cafeq.outlet', outlet); tray.clear(); cat = 'All'; render();
+    });
+    const om = menu.filter((m) => (m.outlet || 'Munchies') === outlet);
+    const cats = ['All', ...new Set(om.map((m) => m.category))];
     $('#cats').innerHTML = cats.map((c) => `<button aria-pressed="${c === cat}" data-cat="${c}">${c}</button>`).join('');
     $('#cats').querySelectorAll('button').forEach((b) => b.onclick = () => { cat = b.dataset.cat; renderMenu(); });
     const show = cats.slice(1).filter((c) => cat === 'All' || c === cat);
-    $('#menu').innerHTML = show.map((c) => `<h3 class="sec">${c}</h3><div class="list">` + menu.filter((m) => m.category === c).map((m) => {
+    $('#menu').innerHTML = show.map((c) => `<h3 class="sec">${c}</h3><div class="list">` + om.filter((m) => m.category === c).map((m) => {
       const q = tray.get(m.id) || 0;
       const ctrl = !m.available ? '<span class="so">Sold out</span>'
         : q ? `<div class="step"><button data-dec="${m.id}" aria-label="One less ${esc(m.name)}">−</button><span>${q}</span><button data-inc="${m.id}" aria-label="One more ${esc(m.name)}">+</button></div>`
