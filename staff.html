@@ -114,7 +114,8 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
     <h2 style="margin-top:18px">Fee challan</h2>
     <p class="hint">Unpaid and missed student orders, for the accounts office.</p>
     <div class="prep" id="chal"></div>
-    <button class="btn sm dark" id="csv" style="width:100%">Download for accounts (CSV)</button>
+    <div style="display:flex;gap:8px;align-items:center"><input type="month" id="mon" style="flex:1;min-height:38px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px"><button class="btn sm dark" id="csv">Export</button></div>
+    <p class="hint" style="margin-top:8px">Monthly file for the university fee office, one row per roll number. Students who pay their dues online before export drop off automatically.</p>
   </aside>
   <section>
     <div class="tabsm" id="tabsm"></div>
@@ -185,11 +186,15 @@ async function start() {
     $('#chal').innerHTML = challan.length ? challan.map((r) => `<div><span>${esc(r.roll || '–')} · ${esc(r.name)}${r.no_shows ? ` <small class="mute">(${r.no_shows} missed)</small>` : ''}</span><span class="narrow" style="font-size:20px">${rs(r.due)}</span></div>`).join('') : '<p class="hint">No dues. Everyone paid.</p>';
   }
   let challan = [];
-  $('#csv').onclick = () => {
-    const rows = [['Roll number', 'Name', 'Amount (Rs)', 'Orders', 'Missed pickups'], ...challan.map((r) => [r.roll, r.name, r.due, r.orders, r.no_shows])];
+  $('#mon').value = new Date().toISOString().slice(0, 7);
+  $('#csv').onclick = async () => {
+    let rowsM = [];
+    try { rowsM = await rpc('challan_month', { p_token: me.token, p_month: $('#mon').value + '-01' }); } catch (e) { return toast(e.message, 'bad'); }
+    if (!rowsM.length) return toast('No dues for that month');
+    const rows = [['Roll number', 'Name', 'Email', 'Amount (Rs)', 'Orders', 'Missed pickups', 'Details'], ...rowsM.map((r) => [r.roll, r.name, r.email, r.amount, r.orders, r.missed, r.detail])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }));
-    a.download = 'cafeq-fee-challan-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+    a.download = 'cafeq-fee-challan-' + $('#mon').value + '.csv'; a.click(); toast('Exported ' + rowsM.length + ' students', 'good');
   };
 
   function render() {

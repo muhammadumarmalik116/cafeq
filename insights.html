@@ -40,6 +40,13 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(28px,3vw,4
 .top5 .meter i{display:block;height:100%;background:var(--brass);transform-origin:left;animation:growx .8s both}
 .say{background:#f6edd3;border:1px solid #d9c48e;border-radius:12px;padding:12px 14px;font-size:15px}
 .say b{color:var(--espresso)}
+.fc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fc div{border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.fc div.hot{border-color:var(--brass);background:#f6edd3}
+.fc .narrow{font-size:34px;display:block;line-height:1}
+.fc small{color:var(--mute)}
+.fc ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+@media (max-width:700px){.fc{grid-template-columns:1fr 1fr}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @keyframes grow{from{transform:scaleY(0)}}
 @keyframes growx{from{transform:scaleX(0)}}
@@ -62,13 +69,16 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(28px,3vw,4
   <h1 id="title">Today at your cafe</h1>
   <div class="say" id="say"></div>
   <div class="kpis" id="kpis"></div>
+  <section class="panel"><h2>Rush forecast · next 4 hours <select id="fout" style="margin-left:8px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit;font-size:14px"></select></h2>
+    <p class="hint">From the last 4 weeks of orders (same weekday counts double), plus a 40% boost when a class break ends that hour. Pre-cook list is based on that outlet's best sellers.</p>
+    <div class="fc" id="fc"></div></section>
   <div class="grid2">
     <section class="panel"><h2>Busiest hours</h2><p class="hint">Orders placed per hour. Put your second cook on in the gold hours.</p><div class="bars" id="hours"></div></section>
     <section class="panel"><h2>Best sellers</h2><p class="hint">By quantity sold.</p><div class="top5" id="top"></div></section>
   </div>
 </main>
 <script type="module">
-import { rpc, requireRole, rs, esc } from './js/core.js';
+import { rpc, requireRole, rs, esc, OUTLETS } from './js/core.js';
 const me = await requireRole('staff');
 const $ = (q) => document.querySelector(q);
 let days = 1;
@@ -94,7 +104,17 @@ async function load() {
     : 'No orders yet in this range. Insights appear as soon as students start ordering.';
 }
 document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { days = +b.dataset.d; document.querySelectorAll('[data-d]').forEach((x) => x.setAttribute('aria-pressed', x === b)); load(); });
-if (me) load();
+async function loadFc() {
+  let f = [];
+  try { f = await rpc('forecast', { p_token: me.token, p_outlet: $('#fout').value || null }); } catch (e) { $('#fc').innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; return; }
+  const hr = (h) => (h % 12 || 12) + (h >= 12 ? ' PM' : ' AM');
+  $('#fc').innerHTML = f.map((x) => `<div class="${x.break ? 'hot' : ''}"><small>${hr(x.hour)}${x.break ? ' · ' + esc(x.break) : ''}</small><span class="narrow">~${Math.round(x.expected)}</span><small>orders expected</small>${x.precook.length && x.expected >= 1 ? '<ul>' + x.precook.map((p) => `<li>Pre-cook ${p.qty}× ${esc(p.name)}</li>`).join('') + '</ul>' : '<ul><li>Quiet: no pre-cooking needed</li></ul>'}</div>`).join('');
+}
+if (me) {
+  $('#fout').innerHTML = '<option value="">All outlets</option>' + OUTLETS.map((o) => `<option ${o === me.outlet ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  $('#fout').onchange = loadFc;
+  load(); loadFc();
+}
 </script>
 </body>
 </html>
