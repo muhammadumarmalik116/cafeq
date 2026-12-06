@@ -85,6 +85,7 @@ dialog::backdrop{background:#14231a99}
 .hist{padding:8px 16px 0}
 .dues{margin:12px 16px 0;background:#f6edd3;border:1px solid #d9c48e;border-radius:14px;padding:10px 14px;font-size:14px}
 .dues b{font-size:16px}
+.duesbtn{margin-left:6px;border:0;background:var(--espresso);color:#fff;border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px}
 .dues.warn{background:#ffe1dc;border-color:#f3a99c}
 #when{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:48px;padding:10px 14px;font-size:16px;width:100%}
 fieldset.pay{border:0;padding:0;margin:0 0 14px;display:grid;gap:8px}
@@ -148,6 +149,13 @@ fieldset.pay input{margin-top:4px}
   </form>
 </dialog>
 
+<dialog id="duesdlg"><div class="sheet">
+  <h2>My dues</h2>
+  <p class="mute" style="margin:0 0 10px;font-size:14px">Unpaid or uncollected orders. Pay now, or anything still unpaid when the university issues the next fee challan is added to it automatically.</p>
+  <div id="d-lines"></div>
+  <div class="tot"><span>Total due</span><span id="d-tot"></span></div>
+  <div style="display:flex;gap:10px"><button class="btn ghost" id="d-close">Close</button><button class="btn" style="flex:1" id="d-pay">Pay now</button></div>
+</div></dialog>
 <dialog id="gate"><div class="sheet gate">
   <p class="demo-tag">Secure checkout · test mode</p>
   <h2>Pay <span id="g-amt"></span></h2>
@@ -279,12 +287,36 @@ async function start() {
   function renderDues() {
     const d = $('#dues');
     const parts = [];
-    if (me.role === 'student' && me.challan_due > 0) parts.push(`<b>${rs(me.challan_due)}</b> added to your fee challan for unpaid or missed orders.`);
+    if (me.role === 'student' && me.challan_due > 0) parts.push(`<b>${rs(me.challan_due)}</b> due for unpaid or missed orders. Pay now, or it goes on your next fee challan. <button class="duesbtn" id="viewdues">View &amp; pay</button>`);
     if (me.no_shows >= 2) parts.push('You missed 2 pickups this week, so orders must be paid online for now.');
     else if (me.no_shows === 1) parts.push('You missed 1 pickup this week. One more and you will need to pay online.');
     d.innerHTML = parts.join(' ');
     d.classList.toggle('hidden', !parts.length);
     d.classList.toggle('warn', me.no_shows >= 1);
+    const vb = document.getElementById('viewdues'); if (vb) vb.onclick = openDues;
+  }
+  async function openDues() {
+    let list = [];
+    try { list = await rpc('my_challan', { p_token: me.token }); } catch (e) { return toast(e.message, 'bad'); }
+    $('#d-lines').innerHTML = list.map((o) => `<div class="line"><span>#${o.token} · ${new Date(o.at).toLocaleDateString('en-PK', { day: 'numeric', month: 'short' })}${o.outlet ? ' · ' + esc(o.outlet) : ''}<br><small class="mute">${o.items.map((i) => i.qty + '× ' + esc(i.name)).join(', ')}${o.no_show ? ' · not collected' : ''}</small></span><span>${rs(o.total)}</span></div>`).join('') || '<p class="mute">No dues.</p>';
+    const total = list.reduce((a, o) => a + o.total, 0);
+    $('#d-tot').textContent = rs(total);
+    $('#d-pay').disabled = !total;
+    $('#d-close').onclick = () => $('#duesdlg').close();
+    $('#d-pay').onclick = async () => {
+      $('#duesdlg').close();
+      $('#g-amt').textContent = rs(total);
+      const ok = await new Promise((res) => {
+        $('#g-msg').textContent = 'Choose your wallet or card to pay.';
+        $('#gate').showModal();
+        $('#g-cancel').onclick = () => { $('#gate').close(); res(false); };
+        document.querySelectorAll('[data-w]').forEach((b) => b.onclick = async () => { $('#g-msg').textContent = 'Contacting ' + b.dataset.w + '…'; await new Promise((r) => setTimeout(r, 1200)); $('#gate').close(); res(true); });
+      });
+      if (!ok) return;
+      try { const r = await rpc('pay_dues', { p_token: me.token }); chime(true); toast(`Paid ${rs(r.paid)}. Your dues are cleared.`, 'good'); load('orders'); }
+      catch (e) { toast(e.message, 'bad'); }
+    };
+    $('#duesdlg').showModal();
   }
   function render() { renderPulse(); renderDues(); renderMine(); renderMenu(); renderBar(); }
 
