@@ -81,6 +81,7 @@ dialog::backdrop{background:#14231a99}
 .dues{margin:12px 16px 0;background:#f6edd3;border:1px solid #d9c48e;border-radius:14px;padding:10px 14px;font-size:14px}
 .dues b{font-size:16px}
 .dues.warn{background:#ffe1dc;border-color:#f3a99c}
+#when{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:48px;padding:10px 14px;font-size:16px;width:100%}
 fieldset.pay{border:0;padding:0;margin:0 0 14px;display:grid;gap:8px}
 fieldset.pay legend{font-weight:700;font-size:14px;margin-bottom:6px}
 fieldset.pay label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
@@ -128,6 +129,7 @@ fieldset.pay input{margin-top:4px}
     <div id="lines"></div>
     <div class="tot"><span>Total</span><span id="s-tot"></span></div>
     <div class="est" id="s-est"></div>
+    <div class="field"><label for="when">When do you want it?</label><select id="when"></select></div>
     <fieldset class="pay"><legend>How will you pay?</legend>
       <label><input type="radio" name="pay" value="cash" checked><span><b>Cash on pickup</b><small id="cashhint">Pay at the counter when you collect.</small></span></label>
       <label><input type="radio" name="pay" value="online"><span><b>Pay online now</b><small>JazzCash, Easypaisa or card. Skip the payment line.</small></span></label>
@@ -204,6 +206,7 @@ async function start() {
       let head, sub;
       if (o.status === 'ready') { head = 'Ready! Come grab it'; sub = o.paid ? 'Already paid. Show this token at the counter.' : 'Show this token and pay ' + rs(o.total) + (me.role === 'student' ? '. Not collected within 30 min goes on your fee challan.' : ''); }
       else if (o.status === 'preparing') { head = left > 0 ? `<span class="narrow count">${left}</span> min left` : 'Any moment now'; sub = 'Being made now · ready about ' + clockTime(o.est_ready_at); }
+      else if (o.pickup_at && minsFromNow(o.pickup_at) > 0 && o.status === 'placed') { head = 'Pre-order for ' + clockTime(o.pickup_at); sub = 'We start it in time for your slot. Come by ' + clockTime(o.pickup_at) + '.'; }
       else { head = left > 0 ? `<span class="narrow count">${left}</span> min` : 'Coming up'; sub = (pos <= 0 ? 'You are next' : pos + (pos === 1 ? ' order' : ' orders') + ' ahead of you') + ' · ready about ' + clockTime(o.est_ready_at); }
       return `<article class="order ${o.status === 'ready' ? 'ready' : ''}">
         <div class="ticket"><small>Token</small><span class="narrow">${o.token_no}</span></div>
@@ -277,6 +280,10 @@ async function start() {
     $('#s-tot').textContent = rs(lines.reduce((a, { m, q }) => a + q * m.price, 0));
     const w = waitNow(prepOf());
     $('#s-est').textContent = `Ready in about ${w} min (around ${new Date(Date.now() + w * 60000).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })})`;
+    const slots = ['<option value="">As soon as possible</option>'];
+    const t0 = new Date(Math.ceil((Date.now() + 15 * 60000) / (15 * 60000)) * 15 * 60000);
+    for (let i = 0; i < 16; i++) { const t = new Date(+t0 + i * 15 * 60000); slots.push(`<option value="${t.toISOString()}">Pre-order for ${t.toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })}</option>`); }
+    $('#when').innerHTML = slots.join('');
     const forceOnline = me.no_shows >= 2;
     const cash = document.querySelector('[name=pay][value=cash]');
     cash.closest('label').classList.toggle('off', forceOnline);
@@ -307,7 +314,7 @@ async function start() {
     }
     $('#place').disabled = true;
     try {
-      const o = await rpc('place_order', { p_token: me.token, p_items: [...tray].map(([id, qty]) => ({ id, qty })), p_note: $('#note').value, p_pay: pay });
+      const o = await rpc('place_order', { p_token: me.token, p_items: [...tray].map(([id, qty]) => ({ id, qty })), p_note: $('#note').value, p_pay: pay, p_pickup: $('#when').value || null });
       tray.clear(); $('#note').value = ''; if ($('#sheet').open) $('#sheet').close();
       chime(); toast(`${o.paid ? 'Paid. ' : ''}Order placed. Your token is ${o.token_no}`, 'good');
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();

@@ -227,6 +227,7 @@ async function start() {
             <div class="row"><span class="tok narrow">${o.token_no}</span><span><span class="nm">${esc(o.customer_name)}</span><br><span class="who2">${o.customer_role === 'guest' ? 'Visitor' : 'Roll ' + esc(o.customer_roll || '–')}</span></span>
               <span class="age narrow ${isLate ? 'late' : ''}" title="${l.k === 'ready' ? 'Waiting on the counter' : 'Since ordered'}">${Math.floor(since)}m</span></div>
             <ul>${o.items.map((i) => `<li><b>${i.qty}×</b>${esc(i.name)}</li>`).join('')}</ul>
+            ${o.pickup_at ? `<div class="note" style="background:#e3efe6">⏰ Pre-order for <b>${new Date(o.pickup_at).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })}</b></div>` : ''}
             ${o.note ? `<div class="note">“${esc(o.note)}”</div>` : ''}
             <div class="acts">
               ${o.paid ? `<span class="badge paid">Paid ${o.pay_method === 'online' ? 'online' : 'cash'} · ${rs(o.total)}</span>`
