@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3d2b">
+<title>CafeQ · Owner insights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="img/favicon.png">
+<style>
+header{background:var(--espresso);color:var(--band-ink);padding:16px max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px}
+.logo span{font-family:Archivo,sans-serif;font-weight:600;font-size:15px;color:var(--band-mute)}
+.hb{height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff3a;background:#ffffff12;color:var(--band-ink);font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.hb[aria-pressed=true]{background:var(--band-ink);color:var(--espresso)}
+.range{margin-left:auto;display:flex;gap:6px}
+main{padding:20px max(3vw,16px) 48px;display:grid;gap:18px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(28px,3vw,40px);margin:0;letter-spacing:-.01em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 1px 0 var(--line);border-top:3px solid var(--brass);animation:rise .5s both}
+.kpi .narrow{font-size:36px;line-height:1.05;display:block}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi.bad .narrow{color:var(--late)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.panel{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 1px 0 var(--line);animation:rise .5s .1s both}
+.panel h2{margin:0 0 4px;font-size:17px}
+.panel p.hint{margin:0 0 14px;color:var(--mute);font-size:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:200px;border-bottom:1px solid var(--line);padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bar i{display:block;width:100%;max-width:36px;background:var(--act);border-radius:6px 6px 0 0;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.bar i.peak{background:var(--brass)}
+.bar b{font-size:12px;color:var(--mute);font-weight:600}
+.bar span{font-size:11px;color:var(--mute)}
+.top5 div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.top5 .meter{grid-column:1/-1;height:6px;border-radius:3px;background:var(--ground);overflow:hidden}
+.top5 .meter i{display:block;height:100%;background:var(--brass);transform-origin:left;animation:growx .8s both}
+.say{background:#f6edd3;border:1px solid #d9c48e;border-radius:12px;padding:12px 14px;font-size:15px}
+.say b{color:var(--espresso)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><img src="img/logo.png" alt="" width="40" height="40">CafeQ <span>Owner insights</span></div>
+    <a class="hb" href="staff.html">← Counter</a>
+    <div class="range" role="group" aria-label="Time range">
+      <button class="hb" data-d="1" aria-pressed="true">Today</button>
+      <button class="hb" data-d="7">7 days</button>
+      <button class="hb" data-d="30">30 days</button>
+    </div>
+  </div>
+</header>
+<main>
+  <h1 id="title">Today at your cafe</h1>
+  <div class="say" id="say"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <section class="panel"><h2>Busiest hours</h2><p class="hint">Orders placed per hour. Put your second cook on in the gold hours.</p><div class="bars" id="hours"></div></section>
+    <section class="panel"><h2>Best sellers</h2><p class="hint">By quantity sold.</p><div class="top5" id="top"></div></section>
+  </div>
+</main>
+<script type="module">
+import { rpc, requireRole, rs, esc } from './js/core.js';
+const me = await requireRole('staff');
+const $ = (q) => document.querySelector(q);
+let days = 1;
+async function load() {
+  const s = await rpc('owner_stats', { p_token: me.token, p_days: days });
+  $('#title').textContent = days === 1 ? 'Today at your cafe' : `Last ${days} days at your cafe`;
+  const k = [
+    [rs(s.revenue), 'Revenue (paid + challan)'], [s.orders, 'Orders'], [rs(s.avg_ticket), 'Average order'],
+    [s.avg_wait + ' min', 'Average order-to-ready'], [s.online_share + '%', 'Paid online'],
+    [s.no_shows, 'Missed pickups', s.no_shows > 0], [rs(s.no_show_value), 'Food left uncollected', s.no_show_value > 0],
+    [rs(s.no_show_loss), 'Lost (not recovered)', s.no_show_loss > 0],
+  ];
+  $('#kpis').innerHTML = k.map(([v, l, bad], i) => `<div class="kpi ${bad ? 'bad' : ''}" style="animation-delay:${i * 40}ms"><span class="narrow">${v}</span><small>${l}</small></div>`).join('');
+  const hrs = []; for (let h = 8; h <= 18; h++) hrs.push({ h, n: (s.hours.find((x) => x.h === h) || {}).n || 0 });
+  const max = Math.max(1, ...hrs.map((x) => x.n));
+  const peak = hrs.reduce((a, b) => (b.n > a.n ? b : a), hrs[0]);
+  $('#hours').innerHTML = hrs.map((x, i) => `<div class="bar"><b>${x.n || ''}</b><i class="${x.n && x.n >= max * 0.75 ? 'peak' : ''}" style="height:${(x.n / max) * 85}%;animation-delay:${i * 40}ms"></i><span>${x.h > 12 ? x.h - 12 : x.h}${x.h >= 12 ? 'p' : 'a'}</span></div>`).join('');
+  const tmax = Math.max(1, ...s.top.map((t) => t.qty));
+  $('#top').innerHTML = s.top.length ? s.top.map((t, i) => `<div><span><b>${esc(t.name)}</b></span><span class="narrow">${t.qty} · ${rs(t.revenue)}</span><span class="meter"><i style="width:${(t.qty / tmax) * 100}%;animation-delay:${i * 60}ms"></i></span></div>`).join('') : '<p class="hint">No sales yet in this range.</p>';
+  const hr = (h) => (h > 12 ? h - 12 : h) + (h >= 12 ? ' PM' : ' AM');
+  $('#say').innerHTML = s.orders
+    ? `<b>Your rush is around ${hr(peak.h)}.</b> ${s.top[0] ? `<b>${esc(s.top[0].name)}</b> is your best seller. ` : ''}${s.no_shows ? `${s.no_shows} missed pickup${s.no_shows > 1 ? 's' : ''} worth ${rs(s.no_show_value)}; ${s.no_show_loss ? rs(s.no_show_loss) + ' was not recovered.' : 'all of it was recovered through the fee challan.'}` : 'No missed pickups. '}`
+    : 'No orders yet in this range. Insights appear as soon as students start ordering.';
+}
+document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { days = +b.dataset.d; document.querySelectorAll('[data-d]').forEach((x) => x.setAttribute('aria-pressed', x === b)); load(); });
+if (me) load();
+</script>
+</body>
+</html>
