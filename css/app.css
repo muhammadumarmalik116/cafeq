@@ -1,0 +1,57 @@
+/* CafeQ visual language
+   IDEA: the paper token ticket you tear off at a cafe counter, now on your phone and on the staff rail.
+   COLOUR: espresso band #2a1810, warm paper ground, ticket yellow #ffc933, chilli red for actions,
+           amber for preparing, green for ready.
+   TYPE: Archivo Narrow for token numbers, Archivo for everything else. */
+:root{
+  --espresso:#2a1810; --espresso-2:#3b2419; --paper:#fbf6f0; --ground:#f1e8de; --card:#ffffff;
+  --ink:#1d140f; --mute:#6d5d53; --line:#e6d9cc; --ticket:#ffc933; --act:#d6402b; --act-dk:#b8321f;
+  --prep:#d98a05; --ready:#1d8a52; --late:#c4161c; --band-ink:#f6eee8; --band-mute:#cdb8a8;
+  --r:16px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.narrow{font-family:'Archivo Narrow',Archivo,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mute{color:var(--mute)}
+.hidden{display:none!important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--act);color:#fff;font-weight:700;font-size:16px;text-decoration:none;transition:transform .08s,background .15s}
+.btn:hover{background:var(--act-dk)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.dark{background:var(--espresso)}
+.btn.dark:hover{background:var(--espresso-2)}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.ghost:hover{background:#0000000d}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.btn.green{background:var(--ready)}
+.btn.amber{background:var(--prep)}
+
+/* the notched ticket */
+.ticket{background:var(--ticket);color:var(--espresso);border-radius:12px;position:relative;text-align:center;
+  -webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+
+/* fields */
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field textarea{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:48px;padding:10px 14px;font-size:16px;width:100%}
+.field input:focus,.field textarea:focus{border-color:var(--espresso);outline:0}
+.err{color:var(--late);font-weight:600;font-size:14px;min-height:1.4em;margin:0 0 8px}
+
+/* live indicator */
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--band-mute)}
+.live i{width:8px;height:8px;border-radius:50%;background:#888}
+.live i[data-on="1"]{background:#4cd98a;box-shadow:0 0 0 0 #4cd98a99;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #4cd98a00}100%{box-shadow:0 0 0 0 #4cd98a00}}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--espresso);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:calc(100vw - 32px);box-shadow:0 10px 30px #0004}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--late)}
+.toast.good{background:var(--ready)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

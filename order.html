@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1810">
+<title>CafeQ · Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffc933'/><text x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='900' fill='%232a1810'>Q</text></svg>">
+<style>
+body{background:var(--ground)}
+.app{max-width:480px;margin:0 auto;min-height:100svh;background:var(--paper);padding-bottom:120px;position:relative}
+@media(min-width:600px){.app{box-shadow:0 0 0 1px var(--line),0 30px 80px #2a18101f}}
+header{background:var(--espresso);color:var(--band-ink);padding:14px 16px 18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;letter-spacing:-.03em}
+.logo b{background:var(--ticket);color:var(--espresso);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:16px}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--band-mute)}
+.who button{background:transparent;border:1px solid #ffffff38;color:var(--band-ink);border-radius:999px;padding:6px 12px;font-size:13px}
+.pulse{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.pulse div{border-top:1px solid #ffffff2e;padding-top:6px}
+.pulse .narrow{font-size:28px;line-height:1;color:#fff;display:block}
+.pulse small{font-size:12px;color:var(--band-mute)}
+.closed{background:var(--late);color:#fff;padding:10px 16px;font-weight:700;font-size:14px}
+
+/* my order */
+.mine{padding:16px;display:grid;gap:12px}
+.order{background:var(--espresso);color:var(--band-ink);border-radius:20px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.order .ticket{padding:10px 18px 8px;min-width:112px}
+.order .ticket small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;display:block}
+.order .ticket .narrow{font-size:56px;line-height:1}
+.order h2{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.02em}
+.order p{margin:4px 0 0;color:var(--band-mute);font-size:14px}
+.order .count{font-size:40px;line-height:1;color:#fff}
+.steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.steps span{height:6px;border-radius:3px;background:#ffffff26}
+.steps span.on{background:var(--ticket)}
+.order .meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--band-mute);border-top:1px dashed #ffffff30;padding-top:10px;flex-wrap:wrap}
+.order .meta button{background:transparent;border:0;color:#ffb3a6;text-decoration:underline;padding:0;font-size:14px}
+.order.ready{background:var(--ready);animation:glow 1.6s ease-in-out infinite}
+.order.ready p,.order.ready .meta{color:#e3fff0}
+@keyframes glow{50%{box-shadow:0 0 0 6px #1d8a5233}}
+.learn{font-size:13px;color:var(--mute);padding:0 4px;display:flex;gap:8px;align-items:flex-start}
+.learn b{color:var(--ink)}
+
+/* menu */
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--line);scrollbar-width:none}
+.cats button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;min-height:42px;font-weight:700;font-size:15px}
+.cats button[aria-pressed=true]{background:var(--espresso);color:#fff;border-color:var(--espresso)}
+h3.sec{margin:18px 16px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.list{padding:0 16px}
+.item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ico{width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--espresso)}
+.ico svg{width:30px;height:30px}
+.item h4{margin:0;font-size:16px;line-height:1.25}
+.item .m{font-size:13px;color:var(--mute)}
+.item .m b{color:var(--ink);font-weight:600}
+.add{width:44px;height:44px;border-radius:12px;border:0;background:var(--act);color:#fff;font-size:24px;font-weight:700;line-height:1}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;height:44px;background:#fff}
+.step button{width:38px;height:40px;border:0;background:none;font-size:20px;font-weight:700}
+.step span{min-width:18px;text-align:center;font-weight:800}
+.out .ico,.out h4,.out .m{opacity:.45}
+.so{font-size:12px;font-weight:800;color:var(--late);text-transform:uppercase;letter-spacing:.06em}
+
+.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#fbf6f000,var(--paper) 35%);z-index:5}
+.cta{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--act);color:#fff;font-weight:800;font-size:17px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:12px;box-shadow:0 10px 30px #d6402b55}
+.cta small{font-weight:600;opacity:.85}
+
+/* review sheet */
+dialog{border:0;padding:0;border-radius:24px 24px 0 0;width:100%;max-width:480px;margin:auto auto 0;background:var(--paper);max-height:90svh}
+dialog::backdrop{background:#1d140f99}
+.sheet{padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:12px 0}
+.est{background:var(--ticket);color:var(--espresso);border-radius:12px;padding:10px 14px;font-weight:700;margin:6px 0 14px}
+.hist{padding:8px 16px 0}
+.hist .h{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top">
+      <div class="logo"><b>Q</b>CafeQ</div>
+      <div class="who"><span class="live"><i id="livedot"></i>Live</span><span id="hello"></span><button id="out">Log out</button></div>
+    </div>
+    <div class="pulse" aria-label="Cafe right now">
+      <div><span class="narrow" id="p-serving">–</span><small>Now serving</small></div>
+      <div><span class="narrow" id="p-queue">–</span><small>Orders in queue</small></div>
+      <div><span class="narrow" id="p-wait">–</span><small>Wait if you order now</small></div>
+    </div>
+  </header>
+  <div class="closed hidden" id="closed">The cafe has paused new orders for a few minutes.</div>
+  <section class="mine" id="mine" aria-live="polite"></section>
+  <nav class="cats" id="cats" aria-label="Menu sections"></nav>
+  <div id="menu"></div>
+  <div class="hist" id="hist"></div>
+</div>
+
+<div class="bar hidden" id="bar"><button class="cta" id="review"><span id="bar-n">Review order</span><span id="bar-t"></span></button></div>
+
+<dialog id="sheet">
+  <form method="dialog" class="sheet" id="sheetform">
+    <h2>Your tray</h2>
+    <p class="mute" style="margin:0 0 10px">Pay at the counter when you collect.</p>
+    <div id="lines"></div>
+    <div class="tot"><span>Total</span><span id="s-tot"></span></div>
+    <div class="est" id="s-est"></div>
+    <div class="field"><label for="note">Note for the kitchen (optional)</label><input id="note" maxlength="140" placeholder="Less sugar, no onions…"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" value="cancel" formnovalidate>Back</button>
+      <button class="btn" style="flex:1" id="place" value="default">Place order</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, clockTime, toast, chime, live, todaysOrders, ICONS } from './js/core.js';
+
+const me = await requireRole('student');
+if (me) start();
+
+async function start() {
+  const $ = (q) => document.querySelector(q);
+  $('#hello').textContent = 'Hi ' + me.name.split(' ')[0];
+  $('#out').onclick = logout;
+
+  let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1, cat = 'All';
+  const tray = new Map(); // item id -> qty
+  const seenStatus = new Map();
+
+  async function load(what = '*') {
+    try {
+      if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
+      if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
+      if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); }
+      render();
+    } catch (e) { console.error(e); }
+  }
+
+  const active = () => orders.filter((o) => o.status === 'placed' || o.status === 'preparing');
+  const prepOf = () => { // same rule the database uses: slowest item, plus a third for every other unit
+    let max = 0, sum = 0;
+    for (const [id, q] of tray) { const m = menu.find((x) => x.id === id); if (!m) continue; max = Math.max(max, +m.prep_min); sum += q * m.prep_min; }
+    return max + (sum - max) / 3;
+  };
+  function waitNow(extra = 0) {
+    const q = active();
+    let load = 0;
+    for (const o of q) load += o.status === 'preparing' ? Math.max(o.prep_min - (Date.now() - new Date(o.started_at)) / 60000, 0.5) : +o.prep_min;
+    return Math.max(1, Math.round(((load + extra) / settings.cooks) * factor + 1));
+  }
+
+  function renderPulse() {
+    const serving = orders.filter((o) => o.status === 'preparing' || o.status === 'ready').map((o) => o.token_no);
+    $('#p-serving').textContent = serving.length ? '#' + Math.max(...serving) : '–';
+    $('#p-queue').textContent = active().length;
+    $('#p-wait').textContent = '~' + waitNow(3) + ' min';
+    $('#closed').classList.toggle('hidden', settings.open);
+  }
+
+  function renderMine() {
+    const mine = orders.filter((o) => o.user_id === me.id && ['placed', 'preparing', 'ready'].includes(o.status));
+    const q = active();
+    $('#mine').innerHTML = mine.map((o) => {
+      const pos = q.findIndex((x) => x.id === o.id);
+      const left = Math.round(minsFromNow(o.est_ready_at));
+      const items = o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ');
+      const step = { placed: 1, preparing: 2, ready: 3 }[o.status];
+      let head, sub;
+      if (o.status === 'ready') { head = 'Ready! Come grab it'; sub = 'Show this token at the counter and pay ' + rs(o.total) + (o.paid ? ' (paid)' : ''); }
+      else if (o.status === 'preparing') { head = left > 0 ? `<span class="narrow count">${left}</span> min left` : 'Any moment now'; sub = 'Being made now · ready about ' + clockTime(o.est_ready_at); }
+      else { head = left > 0 ? `<span class="narrow count">${left}</span> min` : 'Coming up'; sub = (pos <= 0 ? 'You are next' : pos + (pos === 1 ? ' order' : ' orders') + ' ahead of you') + ' · ready about ' + clockTime(o.est_ready_at); }
+      return `<article class="order ${o.status === 'ready' ? 'ready' : ''}">
+        <div class="ticket"><small>Token</small><span class="narrow">${o.token_no}</span></div>
+        <div><h2>${head}</h2><p>${sub}</p></div>
+        <div class="steps" aria-label="Step ${step} of 3"><span class="on"></span><span class="${step > 1 ? 'on' : ''}"></span><span class="${step > 2 ? 'on' : ''}"></span></div>
+        <div class="meta"><span>${items}</span>${o.status === 'placed' ? `<button data-cancel="${o.id}">Cancel order</button>` : `<span>${rs(o.total)}</span>`}</div>
+      </article>`;
+    }).join('') + (mine.some((o) => o.status !== 'ready') ? `<p class="learn">⏱ <span>Wait times update live as the queue moves${Math.abs(factor - 1) > 0.05 ? `, and today they include a <b>${factor > 1 ? Math.round((factor - 1) * 100) + '% slower' : Math.round((1 - factor) * 100) + '% faster'}</b> kitchen pace learned from the last orders` : ''}.</span></p>` : '');
+    $('#mine').querySelectorAll('[data-cancel]').forEach((b) => b.onclick = async () => {
+      if (!confirm('Cancel this order?')) return;
+      try { await rpc('set_status', { p_token: me.token, p_order: b.dataset.cancel, p_status: 'cancelled' }); toast('Order cancelled'); load('orders'); }
+      catch (e) { toast(e.message, 'bad'); }
+    });
+    // buzz when an order turns ready
+    for (const o of orders.filter((o) => o.user_id === me.id)) {
+      const prev = seenStatus.get(o.id);
+      if (prev && prev !== o.status && o.status === 'ready') {
+        chime(true); navigator.vibrate?.([200, 100, 200, 100, 400]);
+        toast(`Token ${o.token_no} is ready!`, 'good');
+        if (Notification?.permission === 'granted') new Notification('CafeQ: your order is ready', { body: `Token ${o.token_no}. Come to the counter.` });
+      }
+      seenStatus.set(o.id, o.status);
+    }
+    const past = orders.filter((o) => o.user_id === me.id && ['collected', 'cancelled'].includes(o.status)).reverse();
+    $('#hist').innerHTML = past.length ? `<h3 class="sec" style="margin-left:0">Earlier today</h3>` + past.map((o) =>
+      `<div class="h"><span>#${o.token_no} · ${o.items.map((i) => i.qty + '× ' + esc(i.name)).join(', ')}</span><span>${o.status === 'cancelled' ? 'Cancelled' : rs(o.total)}</span></div>`).join('') : '';
+  }
+
+  function renderMenu() {
+    const cats = ['All', ...new Set(menu.map((m) => m.category))];
+    $('#cats').innerHTML = cats.map((c) => `<button aria-pressed="${c === cat}" data-cat="${c}">${c}</button>`).join('');
+    $('#cats').querySelectorAll('button').forEach((b) => b.onclick = () => { cat = b.dataset.cat; renderMenu(); });
+    const show = cats.slice(1).filter((c) => cat === 'All' || c === cat);
+    $('#menu').innerHTML = show.map((c) => `<h3 class="sec">${c}</h3><div class="list">` + menu.filter((m) => m.category === c).map((m) => {
+      const q = tray.get(m.id) || 0;
+      const ctrl = !m.available ? '<span class="so">Sold out</span>'
+        : q ? `<div class="step"><button data-dec="${m.id}" aria-label="One less ${esc(m.name)}">−</button><span>${q}</span><button data-inc="${m.id}" aria-label="One more ${esc(m.name)}">+</button></div>`
+        : `<button class="add" data-inc="${m.id}" aria-label="Add ${esc(m.name)}">+</button>`;
+      return `<div class="item ${m.available ? '' : 'out'}"><div class="ico">${ICONS[m.icon] || ICONS.cup}</div>
+        <div><h4>${esc(m.name)}</h4><div class="m"><b>${rs(m.price)}</b> · about ${m.prep_min < 1 ? '1' : Math.round(m.prep_min)} min</div></div>${ctrl}</div>`;
+    }).join('') + '</div>').join('');
+    $('#menu').querySelectorAll('[data-inc]').forEach((b) => b.onclick = () => { const id = +b.dataset.inc; tray.set(id, Math.min((tray.get(id) || 0) + 1, 10)); render(); });
+    $('#menu').querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => { const id = +b.dataset.dec; const n = (tray.get(id) || 0) - 1; n > 0 ? tray.set(id, n) : tray.delete(id); render(); });
+  }
+
+  function renderBar() {
+    // drop anything that sold out while it sat in the tray
+    for (const id of [...tray.keys()]) { const m = menu.find((x) => x.id === id); if (!m || !m.available) { tray.delete(id); toast((m?.name || 'An item') + ' just sold out and was removed', 'bad'); } }
+    const n = [...tray.values()].reduce((a, b) => a + b, 0);
+    const t = [...tray].reduce((a, [id, q]) => a + q * (menu.find((x) => x.id === id)?.price || 0), 0);
+    $('#bar').classList.toggle('hidden', !n);
+    $('#bar-n').innerHTML = `${n} item${n > 1 ? 's' : ''} · <small>ready in ~${waitNow(prepOf())} min</small>`;
+    $('#bar-t').textContent = rs(t);
+  }
+
+  function render() { renderPulse(); renderMine(); renderMenu(); renderBar(); }
+
+  $('#review').onclick = () => {
+    const lines = [...tray].map(([id, q]) => ({ m: menu.find((x) => x.id === id), q }));
+    $('#lines').innerHTML = lines.map(({ m, q }) => `<div class="line"><span>${q}× ${esc(m.name)}</span><span>${rs(q * m.price)}</span></div>`).join('');
+    $('#s-tot').textContent = rs(lines.reduce((a, { m, q }) => a + q * m.price, 0));
+    const w = waitNow(prepOf());
+    $('#s-est').textContent = `Ready in about ${w} min (around ${new Date(Date.now() + w * 60000).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })})`;
+    $('#sheet').showModal();
+  };
+  $('#sheetform').onsubmit = async (e) => {
+    if (e.submitter?.value !== 'default') return;
+    e.preventDefault();
+    $('#place').disabled = true;
+    try {
+      const o = await rpc('place_order', { p_token: me.token, p_items: [...tray].map(([id, qty]) => ({ id, qty })), p_note: $('#note').value });
+      tray.clear(); $('#note').value = ''; $('#sheet').close();
+      chime(); toast(`Order placed. Your token is ${o.token_no}`, 'good');
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      await load('orders'); scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) { toast(err.message, 'bad'); load('*'); }
+    finally { $('#place').disabled = false; }
+  };
+
+  await load();
+  live(['orders', 'menu_items', 'settings'], load);
+  setInterval(() => { renderPulse(); renderMine(); }, 15000); // keep countdowns fresh
+}
+</script>
+</body>
+</html>

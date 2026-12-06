@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1810">
+<title>CafeQ · Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffc933'/><text x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='900' fill='%232a1810'>Q</text></svg>">
+<style>
+header{background:var(--espresso);color:var(--band-ink);padding:16px max(2.5vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.03em}
+.logo b{background:var(--ticket);color:var(--espresso);width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:18px}
+.logo span{font-weight:600;font-size:15px;color:var(--band-mute);letter-spacing:0}
+.clock{margin-left:auto;font-size:30px;line-height:1}
+.hb{height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff3a;background:#ffffff12;color:var(--band-ink);font-weight:600;white-space:nowrap}
+.hb:hover{background:#ffffff26}
+.hb[aria-pressed=true]{background:var(--band-ink);color:var(--espresso)}
+.hb.stop{border-color:#ff8a78;color:#ffb3a6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 20px;margin-top:16px}
+.stat{border-top:1px solid #ffffff2e;padding-top:8px}
+.stat .narrow{font-size:34px;line-height:1;color:#fff;display:block}
+.stat small{color:var(--band-mute);font-size:13px}
+.cooks{display:flex;align-items:center;gap:8px}
+.cooks button{width:32px;height:32px;border-radius:8px;border:1px solid #ffffff3a;background:#ffffff12;color:#fff;font-weight:800;font-size:18px}
+.insight{margin-top:14px;background:#ffc93318;border:1px solid #ffc93355;color:#ffe6a3;border-radius:12px;padding:10px 14px;font-size:14px}
+.insight b{color:var(--ticket)}
+
+main{padding:16px max(2.5vw,16px) 40px;display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+aside{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 1px 0 var(--line);position:sticky;top:12px}
+aside h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:0 0 8px}
+aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.prep{display:grid;gap:4px;margin-bottom:18px}
+.prep div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:600}
+.prep .narrow{font-size:26px;line-height:1;color:var(--act)}
+.stock{display:grid;gap:2px}
+.stock label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:14px;cursor:pointer}
+.stock input{width:40px;height:22px;appearance:none;background:#cfc3b8;border-radius:11px;position:relative;cursor:pointer;flex:none;transition:.15s}
+.stock input::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}
+.stock input:checked{background:var(--ready)}
+.stock input:checked::after{left:20px}
+.stock .off span{color:var(--mute);text-decoration:line-through}
+
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lane{background:#00000008;border-radius:var(--r);padding:12px;min-height:60vh}
+.lane h2{margin:0 0 12px;display:flex;align-items:center;gap:8px;font-size:17px}
+.lane h2 i{width:12px;height:12px;border-radius:50%}
+.lane h2 .narrow{margin-left:auto;font-size:24px}
+.slip{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line),0 4px 14px #2a18100d;border-left:6px solid var(--c);animation:in .35s ease-out}
+@keyframes in{from{transform:translateY(-8px);opacity:0;background:#fff4cf}}
+.slip .row{display:flex;align-items:baseline;gap:10px}
+.slip .tok{font-size:40px;line-height:1}
+.slip .nm{font-weight:700}
+.slip .age{margin-left:auto;font-size:22px;color:var(--mute)}
+.slip .age.late{color:var(--late)}
+.slip ul{margin:8px 0;padding:0;list-style:none;font-weight:600}
+.slip li{padding:2px 0}
+.slip li b{display:inline-block;min-width:28px;color:var(--act)}
+.slip .note{background:#fff4cf;border-radius:8px;padding:6px 10px;font-size:14px;margin-bottom:8px}
+.slip .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slip .acts .btn{flex:1}
+.slip .x{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px}
+.paid{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:3px 8px;border:0}
+.paid.y{background:#d7f5e3;color:var(--ready)}
+.paid.n{background:#ffe1dc;color:var(--late)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:30px 10px;border:2px dashed #2a18101c;border-radius:12px}
+.tabsm{display:none}
+@media (max-width:1000px){main{grid-template-columns:1fr}aside{position:static}}
+@media (max-width:760px){.lanes{grid-template-columns:1fr}.lane:not(.on){display:none}.tabsm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.tabsm button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700}.tabsm button[aria-pressed=true]{background:var(--espresso);color:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><b>Q</b>CafeQ <span>Counter · <span id="who"></span></span></div>
+    <span class="live"><i id="livedot"></i>Live</span>
+    <span class="clock narrow" id="clock"></span>
+    <button class="hb" id="openbtn"></button>
+    <a class="hb" href="board.html" target="_blank" style="display:inline-flex;align-items:center;text-decoration:none">Pickup board ↗</a>
+    <button class="hb" id="sound" aria-pressed="true">Sound on</button>
+    <button class="hb" id="out">Log out</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="narrow" id="s-q">0</span><small>In the queue</small></div>
+    <div class="stat"><span class="narrow" id="s-wait">–</span><small>Wait for a new order</small></div>
+    <div class="stat"><span class="narrow" id="s-avg">–</span><small>Avg order to ready today</small></div>
+    <div class="stat"><span class="narrow" id="s-done">0</span><small>Served today</small></div>
+    <div class="stat"><span class="narrow" id="s-rev">Rs 0</span><small>Collected today</small></div>
+    <div class="stat"><div class="cooks"><button id="c-">−</button><span class="narrow" id="s-cooks" style="font-size:34px;color:#fff">2</span><button id="c+">+</button></div><small>Cooks on shift</small></div>
+  </div>
+  <div class="insight" id="insight"></div>
+</header>
+
+<main>
+  <aside>
+    <h2>Make now</h2>
+    <p class="hint">Everything waiting, added up, so you can batch it.</p>
+    <div class="prep" id="prep"></div>
+    <h2>Menu stock</h2>
+    <p class="hint">Turn off anything that runs out. Students see it at once.</p>
+    <div class="stock" id="stock"></div>
+  </aside>
+  <section>
+    <div class="tabsm" id="tabsm"></div>
+    <div class="lanes" id="lanes"></div>
+  </section>
+</main>
+
+<script type="module">
+import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, minsSince, toast, chime, live, todaysOrders } from './js/core.js';
+
+const me = await requireRole('staff');
+if (me) start();
+
+async function start() {
+  const $ = (q) => document.querySelector(q);
+  $('#who').textContent = me.name;
+  $('#out').onclick = logout;
+  let sound = true, mobileLane = 'placed';
+  $('#sound').onclick = (e) => { sound = !sound; e.target.setAttribute('aria-pressed', sound); e.target.textContent = sound ? 'Sound on' : 'Sound off'; if (sound) chime(); };
+
+  let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1;
+  const known = new Set(); let first = true;
+
+  async function load(what = '*') {
+    try {
+      if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
+      if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
+      if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); }
+      // ding on new orders
+      const fresh = orders.filter((o) => !known.has(o.id));
+      fresh.forEach((o) => known.add(o.id));
+      if (!first && fresh.some((o) => o.status === 'placed')) { if (sound) chime(); toast(`New order: token ${fresh.at(-1).token_no}`); }
+      first = false;
+      render();
+    } catch (e) { console.error(e); }
+  }
+
+  const act = async (fn, args, msg) => {
+    try { await rpc(fn, { p_token: me.token, ...args }); if (msg) toast(msg, 'good'); load(fn === 'set_item_available' ? 'menu_items' : fn === 'set_cooks' || fn === 'set_open' ? '*' : 'orders'); }
+    catch (e) { toast(e.message, 'bad'); }
+  };
+
+  const LANES = [
+    { k: 'placed', t: 'New', c: 'var(--act)', next: ['preparing', 'Start'], cls: 'amber' },
+    { k: 'preparing', t: 'Preparing', c: 'var(--prep)', next: ['ready', 'Ready'], cls: 'green' },
+    { k: 'ready', t: 'Ready for pickup', c: 'var(--ready)', next: ['collected', 'Collected'], cls: 'dark' },
+  ];
+
+  function render() {
+    const active = orders.filter((o) => o.status === 'placed' || o.status === 'preparing');
+    const finished = orders.filter((o) => o.ready_at);
+    const collected = orders.filter((o) => o.status === 'collected');
+    let load = 0;
+    for (const o of active) load += o.status === 'preparing' ? Math.max(o.prep_min - minsSince(o.started_at), 0.5) : +o.prep_min;
+    $('#s-q').textContent = active.length;
+    $('#s-wait').textContent = '~' + Math.max(1, Math.round(((load + 3) / settings.cooks) * factor + 1)) + ' min';
+    $('#s-avg').textContent = finished.length ? Math.round(finished.reduce((a, o) => a + (new Date(o.ready_at) - new Date(o.created_at)) / 60000, 0) / finished.length) + ' min' : '–';
+    $('#s-done').textContent = collected.length;
+    $('#s-rev').textContent = rs(orders.filter((o) => o.paid && o.status !== 'cancelled').reduce((a, o) => a + o.total, 0));
+    $('#s-cooks').textContent = settings.cooks;
+    $('#openbtn').textContent = settings.open ? 'Pause new orders' : 'Resume orders';
+    $('#openbtn').className = 'hb' + (settings.open ? ' stop' : '');
+    const late = active.filter((o) => minsFromNow(o.est_ready_at) < 0).length;
+    const pct = Math.round(Math.abs(factor - 1) * 100);
+    $('#insight').innerHTML = (Math.abs(factor - 1) < 0.05
+      ? '<b>Wait times on track.</b> Your kitchen is matching its estimates, so students are getting accurate times.'
+      : factor > 1 ? `<b>Kitchen running ${pct}% slower than planned.</b> CafeQ has stretched every student's wait time to match, so nobody is promised a time you can't hit.`
+      : `<b>Kitchen running ${pct}% faster than planned.</b> CafeQ has shortened students' wait times to match.`)
+      + (late ? ` <b>${late} order${late > 1 ? 's are' : ' is'} past ${late > 1 ? 'their' : 'its'} promised time.</b>` : '')
+      + (active.length / settings.cooks > 6 ? ' <b>Rush building:</b> adding a cook would cut the wait to ~' + Math.round(((load + 3) / (settings.cooks + 1)) * factor + 1) + ' min.' : '');
+
+    // prep list: sum of items across waiting + preparing orders
+    const sum = new Map();
+    for (const o of active) for (const i of o.items) sum.set(i.name, (sum.get(i.name) || 0) + i.qty);
+    $('#prep').innerHTML = sum.size ? [...sum].sort((a, b) => b[1] - a[1]).map(([n, q]) => `<div><span>${esc(n)}</span><span class="narrow">${q}</span></div>`).join('') : '<p class="hint">Nothing waiting. Enjoy the calm.</p>';
+
+    $('#stock').innerHTML = menu.map((m) => `<label class="${m.available ? '' : 'off'}"><span>${esc(m.name)}</span><input type="checkbox" data-item="${m.id}" ${m.available ? 'checked' : ''} aria-label="${esc(m.name)} available"></label>`).join('');
+    $('#stock').querySelectorAll('input').forEach((i) => i.onchange = () => act('set_item_available', { p_item: +i.dataset.item, p_available: i.checked }, i.checked ? 'Back on the menu' : 'Marked sold out'));
+
+    $('#tabsm').innerHTML = LANES.map((l) => `<button aria-pressed="${l.k === mobileLane}" data-l="${l.k}">${l.t.split(' ')[0]} (${orders.filter((o) => o.status === l.k).length})</button>`).join('');
+    $('#tabsm').querySelectorAll('button').forEach((b) => b.onclick = () => { mobileLane = b.dataset.l; render(); });
+
+    $('#lanes').innerHTML = LANES.map((l) => {
+      const list = orders.filter((o) => o.status === l.k);
+      return `<div class="lane ${l.k === mobileLane ? 'on' : ''}" style="--c:${l.c}"><h2><i style="background:${l.c}"></i>${l.t}<span class="narrow">${list.length}</span></h2>` +
+        (list.length ? list.map((o) => {
+          const since = l.k === 'ready' ? minsSince(o.ready_at) : minsSince(o.created_at);
+          const isLate = l.k !== 'ready' && minsFromNow(o.est_ready_at) < 0;
+          return `<article class="slip">
+            <div class="row"><span class="tok narrow">${o.token_no}</span><span class="nm">${esc(o.customer_name)}</span>
+              <span class="age narrow ${isLate ? 'late' : ''}" title="${l.k === 'ready' ? 'Waiting on the counter' : 'Since ordered'}">${Math.floor(since)}m</span></div>
+            <ul>${o.items.map((i) => `<li><b>${i.qty}×</b>${esc(i.name)}</li>`).join('')}</ul>
+            ${o.note ? `<div class="note">“${esc(o.note)}”</div>` : ''}
+            <div class="acts">
+              <button class="paid ${o.paid ? 'y' : 'n'}" data-paid="${o.id}" title="Tap to toggle">${o.paid ? 'Paid' : 'Unpaid'} ${rs(o.total)}</button>
+              ${l.k !== 'ready' ? `<button class="x" data-cancel="${o.id}">Cancel</button>` : ''}
+            </div>
+            <div class="acts" style="margin-top:8px"><button class="btn sm ${l.cls}" data-go="${o.id}" data-to="${l.next[0]}">${l.next[1]} →</button></div>
+          </article>`;
+        }).join('') : `<div class="empty">${l.k === 'placed' ? 'New orders land here instantly.' : 'Nothing here yet.'}</div>`) + '</div>';
+    }).join('');
+    $('#lanes').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { b.disabled = true; act('set_status', { p_order: b.dataset.go, p_status: b.dataset.to }); });
+    $('#lanes').querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => confirm('Cancel this order?') && act('set_status', { p_order: b.dataset.cancel, p_status: 'cancelled' }, 'Order cancelled'));
+    $('#lanes').querySelectorAll('[data-paid]').forEach((b) => b.onclick = () => act('set_paid', { p_order: b.dataset.paid, p_paid: !b.classList.contains('y') }));
+  }
+
+  $('#c-').onclick = () => act('set_cooks', { p_cooks: settings.cooks - 1 });
+  $('#c+').onclick = () => act('set_cooks', { p_cooks: settings.cooks + 1 });
+  $('#openbtn').onclick = () => act('set_open', { p_open: !settings.open }, settings.open ? 'New orders paused' : 'Taking orders again');
+
+  const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }); };
+  tick(); setInterval(tick, 10000);
+  setInterval(render, 30000); // keep timers moving
+
+  await load();
+  live(['orders', 'menu_items', 'settings'], load);
+}
+</script>
+</body>
+</html>

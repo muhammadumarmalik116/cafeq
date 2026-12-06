@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CafeQ · Pickup board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Archivo+Narrow:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+body{background:var(--espresso);color:var(--band-ink);min-height:100svh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:24px 4vw}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:32px;letter-spacing:-.03em}
+.logo b{background:var(--ticket);color:var(--espresso);width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:26px}
+.clock{margin-left:auto;font-size:48px}
+main{flex:1;display:grid;grid-template-columns:2fr 1fr;gap:3vw;padding:0 4vw 3vw}
+h2{font-size:clamp(20px,2vw,30px);text-transform:uppercase;letter-spacing:.12em;margin:0 0 20px;color:var(--band-mute)}
+h2.go{color:#6be3a2}
+.grid{display:flex;flex-wrap:wrap;gap:18px;align-content:flex-start}
+.ready .ticket{font-size:clamp(64px,8vw,130px);line-height:1;padding:16px 34px 12px;animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}}
+.prep span{font-size:clamp(36px,4vw,64px);line-height:1;color:var(--band-ink);opacity:.8;border:2px solid #ffffff2a;border-radius:12px;padding:8px 16px}
+.empty{font-size:22px;color:var(--band-mute)}
+aside{display:flex;flex-direction:column;gap:30px}
+.qr{margin-top:auto;display:flex;gap:16px;align-items:center;background:#ffffff0d;border-radius:16px;padding:16px}
+.qr img{width:120px;height:120px;border-radius:8px;background:#fff;padding:6px}
+.qr p{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.qr small{display:block;font-weight:500;color:var(--band-mute);font-size:15px;margin-top:6px}
+@media (max-width:800px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo"><b>Q</b>CafeQ</div><span class="live"><i id="livedot"></i>Live</span><span class="clock narrow" id="clock"></span></header>
+<main>
+  <section class="ready"><h2 class="go">Ready, come collect</h2><div class="grid" id="ready"></div></section>
+  <aside>
+    <section class="prep"><h2>Being made</h2><div class="grid" id="prep"></div></section>
+    <div class="qr"><img id="qr" alt="QR code to order on CafeQ"><p>Skip this line next time<small>Scan to order from your phone</small></p></div>
+  </aside>
+</main>
+<script type="module">
+import { live, todaysOrders, chime } from './js/core.js';
+const $ = (q) => document.querySelector(q);
+$('#qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=' + encodeURIComponent(new URL('index.html', location.href).href);
+let shown = new Set(), first = true;
+async function load() {
+  const orders = await todaysOrders();
+  const ready = orders.filter((o) => o.status === 'ready');
+  const prep = orders.filter((o) => o.status === 'preparing' || o.status === 'placed');
+  if (!first && ready.some((o) => !shown.has(o.id))) chime(true);
+  first = false; shown = new Set(ready.map((o) => o.id));
+  $('#ready').innerHTML = ready.length ? ready.map((o) => `<div class="ticket narrow">${o.token_no}</div>`).join('') : '<p class="empty">Nothing waiting on the counter.</p>';
+  $('#prep').innerHTML = prep.length ? prep.map((o) => `<span class="narrow">${o.token_no}</span>`).join('') : '<p class="empty">Kitchen is clear.</p>';
+}
+const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }); };
+tick(); setInterval(tick, 10000);
+load(); live(['orders'], load);
+</script>
+</body>
+</html>
