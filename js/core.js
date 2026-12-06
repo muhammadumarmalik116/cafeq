@@ -30,7 +30,8 @@ export async function requireRole(role) {
   try {
     const me = await rpc('me', { p_token: s.token });
     if (!me) throw new Error('expired');
-    if (role && me.role !== role) { location.replace(me.role === 'staff' ? 'staff.html' : 'order.html'); return null; }
+    const ok = Array.isArray(role) ? role.includes(me.role) : !role || me.role === role;
+    if (!ok) { location.replace(me.role === 'staff' ? 'staff.html' : 'order.html'); return null; }
     return { ...s, ...me };
   } catch { session.clear(); location.replace('index.html'); return null; }
 }
@@ -83,7 +84,7 @@ export function live(tables, onChange) {
     const dot = document.getElementById('livedot');
     if (dot) dot.dataset.on = status === 'SUBSCRIBED' ? '1' : '0';
   });
-  // Safety net: refresh every 20 s in case the socket drops on campus Wi-Fi.
+  // Safety net: also refresh every 4 s, so screens stay in sync even if campus Wi-Fi blocks the live socket.
   setInterval(() => { if (!document.hidden) onChange('*'); }, 4000);
   return ch;
 }
@@ -92,7 +93,8 @@ export async function todaysOrders() {
   const since = new Date(); since.setHours(0, 0, 0, 0);
   const { data, error } = await sb.from('orders').select('*').gte('created_at', since.toISOString()).order('created_at');
   if (error) throw error;
-  return data;
+  // a missed pickup is stored as cancelled + no_show; show it as its own state
+  return data.map((o) => (o.no_show ? { ...o, status: 'no_show' } : o));
 }
 
 // Hand-drawn line icons for menu items, one per kind of food.

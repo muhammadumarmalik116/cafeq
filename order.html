@@ -77,6 +77,23 @@ dialog::backdrop{background:#1d140f99}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:12px 0}
 .est{background:var(--ticket);color:var(--espresso);border-radius:12px;padding:10px 14px;font-weight:700;margin:6px 0 14px}
 .hist{padding:8px 16px 0}
+.dues{margin:12px 16px 0;background:#fff4cf;border:1px solid #f0d48a;border-radius:14px;padding:10px 14px;font-size:14px}
+.dues b{font-size:16px}
+.dues.warn{background:#ffe1dc;border-color:#f3a99c}
+fieldset.pay{border:0;padding:0;margin:0 0 14px;display:grid;gap:8px}
+fieldset.pay legend{font-weight:700;font-size:14px;margin-bottom:6px}
+fieldset.pay label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+fieldset.pay label:has(input:checked){border-color:var(--espresso);background:#2a18100a}
+fieldset.pay label.off{opacity:.45;pointer-events:none}
+fieldset.pay small{display:block;color:var(--mute);font-size:13px}
+fieldset.pay input{margin-top:4px}
+.gate{text-align:center}
+.demo-tag{display:inline-block;background:#ffe9a8;color:#7a4b00;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;margin:0 0 6px}
+.wallets{display:grid;gap:8px;margin:14px 0}
+.wallets button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:16px}
+.wallets button:hover{border-color:var(--espresso)}
+.paytag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:#ffffff22;color:#fff;margin-top:6px}
+.paytag.ok{background:#4cd98a33;color:#c9ffe0}
 .hist .h{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--mute)}
 </style>
 </head>
@@ -94,6 +111,7 @@ dialog::backdrop{background:#1d140f99}
     </div>
   </header>
   <div class="closed hidden" id="closed">The cafe has paused new orders for a few minutes.</div>
+  <div class="dues hidden" id="dues"></div>
   <section class="mine" id="mine" aria-live="polite"></section>
   <nav class="cats" id="cats" aria-label="Menu sections"></nav>
   <div id="menu"></div>
@@ -105,10 +123,14 @@ dialog::backdrop{background:#1d140f99}
 <dialog id="sheet">
   <form method="dialog" class="sheet" id="sheetform">
     <h2>Your tray</h2>
-    <p class="mute" style="margin:0 0 10px">Pay at the counter when you collect.</p>
+
     <div id="lines"></div>
     <div class="tot"><span>Total</span><span id="s-tot"></span></div>
     <div class="est" id="s-est"></div>
+    <fieldset class="pay"><legend>How will you pay?</legend>
+      <label><input type="radio" name="pay" value="cash" checked><span><b>Cash on pickup</b><small id="cashhint">Pay at the counter when you collect.</small></span></label>
+      <label><input type="radio" name="pay" value="online"><span><b>Pay online now</b><small>JazzCash, Easypaisa or card. Skip the payment line.</small></span></label>
+    </fieldset>
     <div class="field"><label for="note">Note for the kitchen (optional)</label><input id="note" maxlength="140" placeholder="Less sugar, no onions…"></div>
     <div style="display:flex;gap:10px">
       <button class="btn ghost" value="cancel" formnovalidate>Back</button>
@@ -117,15 +139,22 @@ dialog::backdrop{background:#1d140f99}
   </form>
 </dialog>
 
+<dialog id="gate"><div class="sheet gate">
+  <p class="demo-tag">Demo checkout · sandbox, no real money</p>
+  <h2>Pay <span id="g-amt"></span></h2>
+  <div class="wallets"><button data-w="JazzCash">JazzCash</button><button data-w="Easypaisa">Easypaisa</button><button data-w="Card">Debit card</button></div>
+  <p class="mute" id="g-msg" style="font-size:14px">In the live product this opens the bank's own payment page. Choose a method to simulate a successful payment.</p>
+  <button class="btn ghost" id="g-cancel" style="width:100%">Back</button>
+</div></dialog>
 <script type="module">
 import { sb, rpc, requireRole, logout, rs, esc, minsFromNow, clockTime, toast, chime, live, todaysOrders, ICONS } from './js/core.js';
 
-const me = await requireRole('student');
+const me = await requireRole(['student', 'guest']);
 if (me) start();
 
 async function start() {
   const $ = (q) => document.querySelector(q);
-  $('#hello').textContent = 'Hi ' + me.name.split(' ')[0];
+  $('#hello').textContent = 'Hi ' + me.name.split(' ')[0] + (me.roll ? ' · ' + me.roll : me.role === 'guest' ? ' · visitor' : '');
   $('#out').onclick = logout;
 
   let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1, cat = 'All';
@@ -137,6 +166,7 @@ async function start() {
       if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
       if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
       if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); }
+      if (what === '*' || what === 'orders') Object.assign(me, await rpc('me', { p_token: me.token }));
       render();
     } catch (e) { console.error(e); }
   }
@@ -171,14 +201,14 @@ async function start() {
       const items = o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ');
       const step = { placed: 1, preparing: 2, ready: 3 }[o.status];
       let head, sub;
-      if (o.status === 'ready') { head = 'Ready! Come grab it'; sub = 'Show this token at the counter and pay ' + rs(o.total) + (o.paid ? ' (paid)' : ''); }
+      if (o.status === 'ready') { head = 'Ready! Come grab it'; sub = o.paid ? 'Already paid. Show this token at the counter.' : 'Show this token and pay ' + rs(o.total) + (me.role === 'student' ? '. Not collected within 30 min goes on your fee challan.' : ''); }
       else if (o.status === 'preparing') { head = left > 0 ? `<span class="narrow count">${left}</span> min left` : 'Any moment now'; sub = 'Being made now · ready about ' + clockTime(o.est_ready_at); }
       else { head = left > 0 ? `<span class="narrow count">${left}</span> min` : 'Coming up'; sub = (pos <= 0 ? 'You are next' : pos + (pos === 1 ? ' order' : ' orders') + ' ahead of you') + ' · ready about ' + clockTime(o.est_ready_at); }
       return `<article class="order ${o.status === 'ready' ? 'ready' : ''}">
         <div class="ticket"><small>Token</small><span class="narrow">${o.token_no}</span></div>
         <div><h2>${head}</h2><p>${sub}</p></div>
         <div class="steps" aria-label="Step ${step} of 3"><span class="on"></span><span class="${step > 1 ? 'on' : ''}"></span><span class="${step > 2 ? 'on' : ''}"></span></div>
-        <div class="meta"><span>${items}</span>${o.status === 'placed' ? `<button data-cancel="${o.id}">Cancel order</button>` : `<span>${rs(o.total)}</span>`}</div>
+        <div class="meta"><span>${items}<br><span class="paytag ${o.paid ? 'ok' : ''}">${o.paid ? 'Paid online · ' + esc(o.pay_ref || '') : o.customer_role === 'guest' ? 'Pay ' + rs(o.total) + ' at the counter so we can start' : 'Cash on pickup · ' + rs(o.total)}</span></span>${o.status === 'placed' ? `<button data-cancel="${o.id}">Cancel order</button>` : `<span>${rs(o.total)}</span>`}</div>
       </article>`;
     }).join('') + (mine.some((o) => o.status !== 'ready') ? `<p class="learn">⏱ <span>Wait times update live as the queue moves${Math.abs(factor - 1) > 0.05 ? `, and today they include a <b>${factor > 1 ? Math.round((factor - 1) * 100) + '% slower' : Math.round((1 - factor) * 100) + '% faster'}</b> kitchen pace learned from the last orders` : ''}.</span></p>` : '');
     $('#mine').querySelectorAll('[data-cancel]').forEach((b) => b.onclick = async () => {
@@ -196,9 +226,9 @@ async function start() {
       }
       seenStatus.set(o.id, o.status);
     }
-    const past = orders.filter((o) => o.user_id === me.id && ['collected', 'cancelled'].includes(o.status)).reverse();
+    const past = orders.filter((o) => o.user_id === me.id && ['collected', 'cancelled', 'no_show'].includes(o.status)).reverse();
     $('#hist').innerHTML = past.length ? `<h3 class="sec" style="margin-left:0">Earlier today</h3>` + past.map((o) =>
-      `<div class="h"><span>#${o.token_no} · ${o.items.map((i) => i.qty + '× ' + esc(i.name)).join(', ')}</span><span>${o.status === 'cancelled' ? 'Cancelled' : rs(o.total)}</span></div>`).join('') : '';
+      `<div class="h"><span>#${o.token_no} · ${o.items.map((i) => i.qty + '× ' + esc(i.name)).join(', ')}</span><span>${o.status === 'cancelled' ? (o.pay_method === 'online' && o.paid ? 'Cancelled · refunded' : 'Cancelled') : o.status === 'no_show' ? 'Missed · ' + (o.on_challan ? 'on challan' : 'paid') : rs(o.total) + (o.on_challan ? ' · challan' : '')}</span></div>`).join('') : '';
   }
 
   function renderMenu() {
@@ -228,7 +258,17 @@ async function start() {
     $('#bar-t').textContent = rs(t);
   }
 
-  function render() { renderPulse(); renderMine(); renderMenu(); renderBar(); }
+  function renderDues() {
+    const d = $('#dues');
+    const parts = [];
+    if (me.role === 'student' && me.challan_due > 0) parts.push(`<b>${rs(me.challan_due)}</b> added to your fee challan for unpaid or missed orders.`);
+    if (me.no_shows >= 2) parts.push('You missed 2 pickups this week, so orders must be paid online for now.');
+    else if (me.no_shows === 1) parts.push('You missed 1 pickup this week. One more and you will need to pay online.');
+    d.innerHTML = parts.join(' ');
+    d.classList.toggle('hidden', !parts.length);
+    d.classList.toggle('warn', me.no_shows >= 1);
+  }
+  function render() { renderPulse(); renderDues(); renderMine(); renderMenu(); renderBar(); }
 
   $('#review').onclick = () => {
     const lines = [...tray].map(([id, q]) => ({ m: menu.find((x) => x.id === id), q }));
@@ -236,16 +276,39 @@ async function start() {
     $('#s-tot').textContent = rs(lines.reduce((a, { m, q }) => a + q * m.price, 0));
     const w = waitNow(prepOf());
     $('#s-est').textContent = `Ready in about ${w} min (around ${new Date(Date.now() + w * 60000).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' })})`;
+    const forceOnline = me.no_shows >= 2;
+    const cash = document.querySelector('[name=pay][value=cash]');
+    cash.closest('label').classList.toggle('off', forceOnline);
+    if (forceOnline) document.querySelector('[name=pay][value=online]').checked = true;
+    $('#cashhint').textContent = forceOnline ? 'Not available after 2 missed pickups this week.'
+      : me.role === 'guest' ? 'Visitors pay at the counter first, then we start cooking.'
+      : 'Pay when you collect. Not collected or not paid goes on your fee challan.';
     $('#sheet').showModal();
   };
   $('#sheetform').onsubmit = async (e) => {
     if (e.submitter?.value !== 'default') return;
     e.preventDefault();
+    const pay = document.querySelector('[name=pay]:checked').value;
+    if (pay === 'online') {
+      $('#g-amt').textContent = $('#s-tot').textContent;
+      $('#sheet').close();
+      const ok = await new Promise((res) => {
+        $('#g-msg').textContent = "In the live product this opens the bank's own payment page. Choose a method to simulate a successful payment.";
+        $('#gate').showModal();
+        $('#g-cancel').onclick = () => { $('#gate').close(); res(false); };
+        document.querySelectorAll('[data-w]').forEach((b) => b.onclick = async () => {
+          $('#g-msg').textContent = 'Contacting ' + b.dataset.w + '…';
+          await new Promise((r) => setTimeout(r, 1200));
+          $('#gate').close(); res(true);
+        });
+      });
+      if (!ok) return;
+    }
     $('#place').disabled = true;
     try {
-      const o = await rpc('place_order', { p_token: me.token, p_items: [...tray].map(([id, qty]) => ({ id, qty })), p_note: $('#note').value });
-      tray.clear(); $('#note').value = ''; $('#sheet').close();
-      chime(); toast(`Order placed. Your token is ${o.token_no}`, 'good');
+      const o = await rpc('place_order', { p_token: me.token, p_items: [...tray].map(([id, qty]) => ({ id, qty })), p_note: $('#note').value, p_pay: pay });
+      tray.clear(); $('#note').value = ''; if ($('#sheet').open) $('#sheet').close();
+      chime(); toast(`${o.paid ? 'Paid. ' : ''}Order placed. Your token is ${o.token_no}`, 'good');
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
       await load('orders'); scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) { toast(err.message, 'bad'); load('*'); }

@@ -29,8 +29,8 @@ h1 em{font-style:normal;color:var(--ticket)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--ground);border-radius:12px;padding:4px;margin-bottom:20px}
 .tabs button{border:0;background:transparent;min-height:42px;border-radius:9px;font-weight:700}
 .tabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 3px #0002}
-.roles{display:flex;gap:8px;margin-bottom:14px}
-.roles label{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;display:flex;gap:8px;align-items:center;cursor:pointer}
+.roles{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.roles label{flex:1 1 30%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;display:flex;gap:8px;align-items:center;cursor:pointer}
 .roles label:has(input:checked){border-color:var(--espresso);background:#2a18100a}
 .quick{max-width:440px}
 .quick p{margin:0 0 10px;font-weight:700}
@@ -72,12 +72,15 @@ h1 em{font-style:normal;color:var(--ticket)}
       </div>
       <form id="f">
         <div class="field signup-only hidden"><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Ayesha Khan"></div>
-        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@students.au.edu.pk" required></div>
+        <div class="field" id="emailfield"><label for="email" id="emaillab">Email, roll number or phone</label><input id="email" autocomplete="username" placeholder="you@students.au.edu.pk or 231001" required></div>
         <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters" required></div>
         <div class="roles signup-only hidden">
-          <label><input type="radio" name="role" value="student" checked> I'm a student</label>
-          <label><input type="radio" name="role" value="staff"> Cafe staff</label>
+          <label><input type="radio" name="role" value="student" checked> Student</label>
+          <label><input type="radio" name="role" value="guest"> Visitor</label>
+          <label><input type="radio" name="role" value="staff"> Staff</label>
         </div>
+        <div class="field student-only hidden"><label for="roll">University roll number</label><input id="roll" inputmode="numeric" placeholder="231001"><small class="mute" style="font-size:13px">Unpaid or uncollected orders are added to your fee challan.</small></div>
+        <div class="field guest-only hidden"><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" placeholder="0300 1234567"><small class="mute" style="font-size:13px">Visitors pay first: online, or cash at the counter before cooking starts.</small></div>
         <div class="field staff-only hidden"><label for="code">Staff code</label><input id="code" placeholder="Given by the cafe owner"></div>
         <p class="err" id="err" aria-live="polite"></p>
         <button class="btn" style="width:100%" id="go">Log in</button>
@@ -87,6 +90,7 @@ h1 em{font-style:normal;color:var(--ticket)}
       <p>Judges and first-timers: jump straight in</p>
       <div class="row">
         <button class="btn dark sm" data-demo="student">Demo student</button>
+        <button class="btn ghost sm" data-demo="guest">Demo visitor</button>
         <button class="btn ghost sm" data-demo="staff">Demo counter staff</button>
         <a class="btn ghost sm" href="board.html">Pickup board (TV)</a>
       </div>
@@ -108,7 +112,13 @@ function setMode(m) {
   mode = m;
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === m));
   show('.signup-only', m === 'signup');
-  show('.staff-only', m === 'signup' && document.querySelector('[name=role]:checked').value === 'staff');
+  const role = document.querySelector('[name=role]:checked').value;
+  show('.staff-only', m === 'signup' && role === 'staff');
+  show('.student-only', m === 'signup' && role === 'student');
+  show('.guest-only', m === 'signup' && role === 'guest');
+  $('#emailfield').classList.toggle('hidden', m === 'signup' && role === 'guest');
+  $('#email').required = !(m === 'signup' && role === 'guest');
+  $('#emaillab').textContent = m === 'signup' ? 'Email' : 'Email, roll number or phone';
   $('#go').textContent = m === 'signup' ? 'Create account' : 'Log in';
   $('#pw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
   $('#err').textContent = '';
@@ -129,13 +139,14 @@ $('#f').onsubmit = async (e) => {
     const res = mode === 'login'
       ? await rpc('login', { p_email: $('#email').value, p_password: $('#pw').value })
       : await rpc('signup', { p_name: $('#name').value, p_email: $('#email').value, p_password: $('#pw').value,
-          p_role: document.querySelector('[name=role]:checked').value, p_staff_code: $('#code').value });
+          p_role: document.querySelector('[name=role]:checked').value, p_staff_code: $('#code').value,
+          p_roll: $('#roll').value, p_phone: $('#phone').value });
     enter(res);
   } catch (err) { $('#err').textContent = err.message; }
   finally { $('#go').disabled = false; }
 };
 
-const DEMO = { student: ['student@cafeq.app', 'student123'], staff: ['staff@cafeq.app', 'cafe123'] };
+const DEMO = { student: ['231001', 'student123'], guest: ['03001234567', 'guest123'], staff: ['staff@cafeq.app', 'cafe123'] };
 document.querySelectorAll('[data-demo]').forEach((b) => b.onclick = async () => {
   try { enter(await rpc('login', { p_email: DEMO[b.dataset.demo][0], p_password: DEMO[b.dataset.demo][1] })); }
   catch (err) { toast(err.message, 'bad'); }

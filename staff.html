@@ -66,6 +66,11 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 .paid{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:3px 8px;border:0}
 .paid.y{background:#d7f5e3;color:var(--ready)}
 .paid.n{background:#ffe1dc;color:var(--late)}
+.who2{font-size:12px;color:var(--mute);font-weight:600}
+.badge{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:6px;padding:3px 8px}
+.badge.paid{background:#d7f5e3;color:var(--ready)}
+.badge.cash{background:#fff0c7;color:#8a5a00}
+.badge.first{background:#ffe1dc;color:var(--late)}
 .empty{color:var(--mute);font-size:14px;text-align:center;padding:30px 10px;border:2px dashed #2a18101c;border-radius:12px}
 .tabsm{display:none}
 @media (max-width:1000px){main{grid-template-columns:1fr}aside{position:static}}
@@ -88,8 +93,9 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
     <div class="stat"><span class="narrow" id="s-wait">–</span><small>Wait for a new order</small></div>
     <div class="stat"><span class="narrow" id="s-avg">–</span><small>Avg order to ready today</small></div>
     <div class="stat"><span class="narrow" id="s-done">0</span><small>Served today</small></div>
-    <div class="stat"><span class="narrow" id="s-rev">Rs 0</span><small>Collected today</small></div>
-    <div class="stat"><div class="cooks"><button id="cminus">−</button><span class="narrow" id="s-cooks" style="font-size:34px;color:#fff">2</span><button id="cplus">+</button></div><small>Cooks on shift</small></div>
+    <div class="stat"><span class="narrow" id="s-rev">Rs 0</span><small>Paid today (cash + online)</small></div>
+    <div class="stat"><span class="narrow" id="s-chal">Rs 0</span><small>Sent to fee challan</small></div>
+    <div class="stat"><div class="cooks"><button id="cminus" aria-label="One less cook">−</button><span class="narrow" id="s-cooks" style="font-size:34px;color:#fff">2</span><button id="cplus" aria-label="One more cook">+</button></div><small>Cooks on shift</small></div>
   </div>
   <div class="insight" id="insight"></div>
 </header>
@@ -102,6 +108,10 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
     <h2>Menu stock</h2>
     <p class="hint">Turn off anything that runs out. Students see it at once.</p>
     <div class="stock" id="stock"></div>
+    <h2 style="margin-top:18px">Fee challan</h2>
+    <p class="hint">Unpaid and missed student orders, for the accounts office.</p>
+    <div class="prep" id="chal"></div>
+    <button class="btn sm dark" id="csv" style="width:100%">Download for accounts (CSV)</button>
   </aside>
   <section>
     <div class="tabsm" id="tabsm"></div>
@@ -129,7 +139,7 @@ async function start() {
     try {
       if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
       if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
-      if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); }
+      if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); loadChallan(); }
       // ding on new orders
       const fresh = orders.filter((o) => !known.has(o.id));
       fresh.forEach((o) => known.add(o.id));
@@ -150,6 +160,27 @@ async function start() {
     { k: 'ready', t: 'Ready for pickup', c: 'var(--ready)', next: ['collected', 'Collected'], cls: 'dark' },
   ];
 
+  function slipActions(o, l) {
+    if (l.k === 'placed' && o.customer_role === 'guest' && !o.paid)
+      return `<button class="btn sm" data-settle="${o.id}" data-how="cash">Cash received</button>`;
+    if (l.k === 'ready' && !o.paid)
+      return `<button class="btn sm green" data-settle="${o.id}" data-how="cash">Cash received</button>` +
+        (o.customer_role === 'student' ? `<button class="btn sm dark" data-settle="${o.id}" data-how="challan">Fee challan</button>` : '');
+    return `<button class="btn sm ${l.cls}" data-go="${o.id}" data-to="${l.next[0]}">${l.k === 'ready' ? 'Hand over' : l.next[1]} →</button>`;
+  }
+
+  async function loadChallan() {
+    try { challan = await rpc('challan_report', { p_token: me.token }); } catch { challan = []; }
+    $('#chal').innerHTML = challan.length ? challan.map((r) => `<div><span>${esc(r.roll || '–')} · ${esc(r.name)}${r.no_shows ? ` <small class="mute">(${r.no_shows} missed)</small>` : ''}</span><span class="narrow" style="font-size:20px">${rs(r.due)}</span></div>`).join('') : '<p class="hint">No dues. Everyone paid.</p>';
+  }
+  let challan = [];
+  $('#csv').onclick = () => {
+    const rows = [['Roll number', 'Name', 'Amount (Rs)', 'Orders', 'Missed pickups'], ...challan.map((r) => [r.roll, r.name, r.due, r.orders, r.no_shows])];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }));
+    a.download = 'cafeq-fee-challan-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  };
+
   function render() {
     const active = orders.filter((o) => o.status === 'placed' || o.status === 'preparing');
     const finished = orders.filter((o) => o.ready_at);
@@ -161,6 +192,7 @@ async function start() {
     $('#s-avg').textContent = finished.length ? Math.round(finished.reduce((a, o) => a + (new Date(o.ready_at) - new Date(o.created_at)) / 60000, 0) / finished.length) + ' min' : '–';
     $('#s-done').textContent = collected.length;
     $('#s-rev').textContent = rs(orders.filter((o) => o.paid && o.status !== 'cancelled').reduce((a, o) => a + o.total, 0));
+    $('#s-chal').textContent = rs(orders.filter((o) => o.on_challan).reduce((a, o) => a + o.total, 0));
     $('#s-cooks').textContent = settings.cooks;
     $('#openbtn').textContent = settings.open ? 'Pause new orders' : 'Resume orders';
     $('#openbtn').className = 'hb' + (settings.open ? ' stop' : '');
@@ -191,25 +223,28 @@ async function start() {
           const since = l.k === 'ready' ? minsSince(o.ready_at) : minsSince(o.created_at);
           const isLate = l.k !== 'ready' && minsFromNow(o.est_ready_at) < 0;
           return `<article class="slip">
-            <div class="row"><span class="tok narrow">${o.token_no}</span><span class="nm">${esc(o.customer_name)}</span>
+            <div class="row"><span class="tok narrow">${o.token_no}</span><span><span class="nm">${esc(o.customer_name)}</span><br><span class="who2">${o.customer_role === 'guest' ? 'Visitor' : 'Roll ' + esc(o.customer_roll || '–')}</span></span>
               <span class="age narrow ${isLate ? 'late' : ''}" title="${l.k === 'ready' ? 'Waiting on the counter' : 'Since ordered'}">${Math.floor(since)}m</span></div>
             <ul>${o.items.map((i) => `<li><b>${i.qty}×</b>${esc(i.name)}</li>`).join('')}</ul>
             ${o.note ? `<div class="note">“${esc(o.note)}”</div>` : ''}
             <div class="acts">
-              <button class="paid ${o.paid ? 'y' : 'n'}" data-paid="${o.id}" title="Tap to toggle">${o.paid ? 'Paid' : 'Unpaid'} ${rs(o.total)}</button>
-              ${l.k !== 'ready' ? `<button class="x" data-cancel="${o.id}">Cancel</button>` : ''}
+              ${o.paid ? `<span class="badge paid">Paid ${o.pay_method === 'online' ? 'online' : 'cash'} · ${rs(o.total)}</span>`
+                : o.customer_role === 'guest' ? `<span class="badge first">Visitor: pay first · ${rs(o.total)}</span>`
+                : `<span class="badge cash">Cash on pickup · ${rs(o.total)}</span>`}
+              ${l.k !== 'ready' ? `<button class="x" data-cancel="${o.id}">Cancel${o.paid && o.pay_method === 'online' ? ' + refund' : ''}</button>` : `<button class="x" data-noshow="${o.id}" title="Use after 30 minutes">No-show</button>`}
             </div>
-            <div class="acts" style="margin-top:8px"><button class="btn sm ${l.cls}" data-go="${o.id}" data-to="${l.next[0]}">${l.next[1]} →</button></div>
+            <div class="acts" style="margin-top:8px">${slipActions(o, l)}</div>
           </article>`;
         }).join('') : `<div class="empty">${l.k === 'placed' ? 'New orders land here instantly.' : 'Nothing here yet.'}</div>`) + '</div>';
     }).join('');
     $('#lanes').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { b.disabled = true; act('set_status', { p_order: b.dataset.go, p_status: b.dataset.to }); });
     $('#lanes').querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => confirm('Cancel this order?') && act('set_status', { p_order: b.dataset.cancel, p_status: 'cancelled' }, 'Order cancelled'));
-    $('#lanes').querySelectorAll('[data-paid]').forEach((b) => b.onclick = () => act('set_paid', { p_order: b.dataset.paid, p_paid: !b.classList.contains('y') }));
+    $('#lanes').querySelectorAll('[data-settle]').forEach((b) => b.onclick = () => { b.disabled = true; act('settle', { p_order: b.dataset.settle, p_how: b.dataset.how }, b.dataset.how === 'challan' ? 'Added to fee challan and handed over' : 'Cash received'); });
+    $('#lanes').querySelectorAll('[data-noshow]').forEach((b) => b.onclick = () => confirm('Mark as not collected? Unpaid student orders go on their fee challan.') && act('mark_no_show', { p_order: b.dataset.noshow }, 'Marked as no-show'));
   }
 
-  $("#cminus").onclick = () => act('set_cooks', { p_cooks: settings.cooks - 1 });
-  $("#cplus").onclick = () => act('set_cooks', { p_cooks: settings.cooks + 1 });
+  $('#cminus').onclick = () => act('set_cooks', { p_cooks: settings.cooks - 1 });
+  $('#cplus').onclick = () => act('set_cooks', { p_cooks: settings.cooks + 1 });
   $('#openbtn').onclick = () => act('set_open', { p_open: !settings.open }, settings.open ? 'New orders paused' : 'Taking orders again');
 
   const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }); };
