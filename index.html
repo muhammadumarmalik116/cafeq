@@ -85,7 +85,7 @@ h1 em{font-style:italic;color:var(--ticket)}
           <label><input type="radio" name="role" value="guest"> Visitor</label>
           <label><input type="radio" name="role" value="staff"> Staff</label>
         </div>
-        <div class="field student-only hidden"><label for="roll">University roll number</label><input id="roll" inputmode="numeric" placeholder="231001"><small class="mute" style="font-size:13px">Unpaid or uncollected orders are added to your fee challan.</small></div>
+        <div class="field student-only hidden"><label for="roll">Roll number or university email</label><input id="roll" placeholder="231001 or 231001@students.au.edu.pk"><small class="mute" style="font-size:13px">Only @students.au.edu.pk accounts can order. Typing your roll number adds the domain for you. Unpaid or uncollected orders go on your fee challan.</small></div>
         <div class="field guest-only hidden"><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" placeholder="0300 1234567"><small class="mute" style="font-size:13px">Visitors pay first: online, or cash at the counter before cooking starts.</small></div>
         <div class="field staff-only hidden"><label for="code">Staff code</label><input id="code" placeholder="Given by the cafe owner"></div>
         <p class="err" id="err" aria-live="polite"></p>
@@ -113,9 +113,10 @@ function setMode(m) {
   show('.staff-only', m === 'signup' && role === 'staff');
   show('.student-only', m === 'signup' && role === 'student');
   show('.guest-only', m === 'signup' && role === 'guest');
-  $('#emailfield').classList.toggle('hidden', m === 'signup' && role === 'guest');
-  $('#email').required = !(m === 'signup' && role === 'guest');
-  $('#emaillab').textContent = m === 'signup' ? 'Email' : 'Email, roll number or phone';
+  $('#emailfield').classList.toggle('hidden', m === 'signup' && role !== 'staff');
+  $('#email').required = !(m === 'signup' && role !== 'staff');
+  $('#emaillab').textContent = m === 'signup' ? 'University email (@au.edu.pk)' : 'Roll number, university email or phone';
+  $('#email').placeholder = m === 'signup' ? 'name@au.edu.pk' : 'Roll number, email or phone';
   $('#go').textContent = m === 'signup' ? 'Create account' : 'Log in';
   $('#pw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
   $('#err').textContent = '';
@@ -137,7 +138,8 @@ $('#f').onsubmit = async (e) => {
       ? await rpc('login', { p_email: $('#email').value, p_password: $('#pw').value })
       : await rpc('signup', { p_name: $('#name').value, p_email: $('#email').value, p_password: $('#pw').value,
           p_role: document.querySelector('[name=role]:checked').value, p_staff_code: $('#code').value,
-          p_roll: $('#roll').value, p_phone: $('#phone').value });
+          p_roll: /@/.test($('#roll').value) ? '' : $('#roll').value, p_phone: $('#phone').value,
+          ...(document.querySelector('[name=role]:checked').value === 'student' && /@/.test($('#roll').value) ? { p_email: $('#roll').value } : {}) });
     enter(res);
   } catch (err) { $('#err').textContent = err.message; }
   finally { $('#go').disabled = false; }

@@ -85,6 +85,7 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
     <span class="clock narrow" id="clock"></span>
     <select class="hb" id="outsel" aria-label="Outlet"></select>
     <button class="hb" id="openbtn"></button>
+    <a class="hb" href="menu.html" style="display:inline-flex;align-items:center;text-decoration:none">Menu editor</a>
     <a class="hb" href="insights.html" style="display:inline-flex;align-items:center;text-decoration:none">Owner insights</a>
     <a class="hb" href="board.html" target="_blank" style="display:inline-flex;align-items:center;text-decoration:none">Pickup board ↗</a>
     <button class="hb" id="sound" aria-pressed="true">Sound on</button>
@@ -135,15 +136,18 @@ async function start() {
   $('#sound').onclick = (e) => { sound = !sound; e.target.setAttribute('aria-pressed', sound); e.target.textContent = sound ? 'Sound on' : 'Sound off'; if (sound) chime(); };
 
   let menu = [], orders = [], allOrders = [], menuShown = [], settings = { cooks: 2, open: true }, factor = 1;
-  let outlet = localStorage.getItem('cafeq.staffOutlet') || 'All';
+  let outlet = me.outlet || localStorage.getItem('cafeq.staffOutlet') || 'All';
+  let outletCooks = [];
   $('#outsel').innerHTML = ['All', ...OUTLETS].map((o) => `<option ${o === outlet ? 'selected' : ''} value="${esc(o)}">${o === 'All' ? 'All outlets' : esc(o)}</option>`).join('');
-  $('#outsel').onchange = (e) => { outlet = e.target.value; localStorage.setItem('cafeq.staffOutlet', outlet); load('none'); };
+  $('#outsel').onchange = (e) => { outlet = e.target.value; localStorage.setItem('cafeq.staffOutlet', outlet); rpc('set_my_outlet', { p_token: me.token, p_outlet: outlet === 'All' ? null : outlet }).catch(() => {}); load('none'); };
   const known = new Set(); let first = true;
 
   async function load(what = '*') {
     try {
       if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
       if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
+      if (what === '*' || what === 'settings' || what === 'outlet_settings') ({ data: outletCooks } = await sb.from('outlet_settings').select('*'));
+      const oc = outletCooks?.find((x) => x.outlet === outlet); settings.cooksShown = oc ? oc.cooks : settings.cooks;
       if (what === '*' || what === 'orders') { allOrders = await todaysOrders(); factor = await rpc('speed_factor'); loadChallan(); }
       orders = outlet === 'All' ? allOrders : allOrders.filter((o) => (o.outlet || 'Munchies') === outlet);
       menuShown = outlet === 'All' ? menu : menu.filter((m) => (m.outlet || 'Munchies') === outlet);
@@ -157,7 +161,7 @@ async function start() {
   }
 
   const act = async (fn, args, msg) => {
-    try { await rpc(fn, { p_token: me.token, ...args }); if (msg) toast(msg, 'good'); load(fn === 'set_item_available' ? 'menu_items' : fn === 'set_cooks' || fn === 'set_open' ? '*' : 'orders'); }
+    try { await rpc(fn, { p_token: me.token, ...args }); if (msg) toast(msg, 'good'); load(fn === 'set_item_available' ? 'menu_items' : fn === 'set_cooks' || fn === 'set_outlet_cooks' || fn === 'set_open' ? '*' : 'orders'); }
     catch (e) { toast(e.message, 'bad'); }
   };
 
@@ -195,12 +199,14 @@ async function start() {
     let load = 0;
     for (const o of active) load += o.status === 'preparing' ? Math.max(o.prep_min - minsSince(o.started_at), 0.5) : +o.prep_min;
     $('#s-q').textContent = active.length;
-    $('#s-wait').textContent = '~' + Math.max(1, Math.round(((load + 3) / settings.cooks) * factor + 1)) + ' min';
+    $('#s-wait').textContent = '~' + Math.max(1, Math.round(((load + 3) / (settings.cooksShown || settings.cooks)) * factor + 1)) + ' min';
     $('#s-avg').textContent = finished.length ? Math.round(finished.reduce((a, o) => a + (new Date(o.ready_at) - new Date(o.created_at)) / 60000, 0) / finished.length) + ' min' : '–';
     $('#s-done').textContent = collected.length;
     $('#s-rev').textContent = rs(orders.filter((o) => o.paid && o.status !== 'cancelled').reduce((a, o) => a + o.total, 0));
     $('#s-chal').textContent = rs(orders.filter((o) => o.on_challan).reduce((a, o) => a + o.total, 0));
-    $('#s-cooks').textContent = settings.cooks;
+    $('#s-cooks').textContent = outlet === 'All' ? '–' : settings.cooksShown;
+    $('#cminus').disabled = $('#cplus').disabled = outlet === 'All';
+    $('#cminus').title = $('#cplus').title = outlet === 'All' ? 'Pick an outlet to set its cooks' : '';
     $('#openbtn').textContent = settings.open ? 'Pause new orders' : 'Resume orders';
     $('#openbtn').className = 'hb' + (settings.open ? ' stop' : '');
     const late = active.filter((o) => minsFromNow(o.est_ready_at) < 0).length;
@@ -210,7 +216,7 @@ async function start() {
       : factor > 1 ? `<b>Kitchen running ${pct}% slower than planned.</b> CafeQ has stretched every student's wait time to match, so nobody is promised a time you can't hit.`
       : `<b>Kitchen running ${pct}% faster than planned.</b> CafeQ has shortened students' wait times to match.`)
       + (late ? ` <b>${late} order${late > 1 ? 's are' : ' is'} past ${late > 1 ? 'their' : 'its'} promised time.</b>` : '')
-      + (active.length / settings.cooks > 6 ? ' <b>Rush building:</b> adding a cook would cut the wait to ~' + Math.round(((load + 3) / (settings.cooks + 1)) * factor + 1) + ' min.' : '');
+      + (active.length / (settings.cooksShown || settings.cooks) > 6 ? ' <b>Rush building:</b> adding a cook would cut the wait to ~' + Math.round(((load + 3) / ((settings.cooksShown || settings.cooks) + 1)) * factor + 1) + ' min.' : '');
 
     // prep list: sum of items across waiting + preparing orders
     const sum = new Map();
@@ -251,8 +257,8 @@ async function start() {
     $('#lanes').querySelectorAll('[data-noshow]').forEach((b) => b.onclick = () => confirm('Mark as not collected? Unpaid student orders go on their fee challan.') && act('mark_no_show', { p_order: b.dataset.noshow }, 'Marked as no-show'));
   }
 
-  $('#cminus').onclick = () => act('set_cooks', { p_cooks: settings.cooks - 1 });
-  $('#cplus').onclick = () => act('set_cooks', { p_cooks: settings.cooks + 1 });
+  $('#cminus').onclick = () => act('set_outlet_cooks', { p_outlet: outlet, p_cooks: settings.cooksShown - 1 });
+  $('#cplus').onclick = () => act('set_outlet_cooks', { p_outlet: outlet, p_cooks: settings.cooksShown + 1 });
   $('#openbtn').onclick = () => act('set_open', { p_open: !settings.open }, settings.open ? 'New orders paused' : 'Taking orders again');
 
   const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }); };

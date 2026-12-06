@@ -174,7 +174,7 @@ async function start() {
   $('#hello').textContent = 'Hi ' + me.name.split(' ')[0] + (me.roll ? ' · ' + me.roll : me.role === 'guest' ? ' · visitor' : '');
   $('#out').onclick = logout;
 
-  let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1, cat = 'All';
+  let menu = [], orders = [], settings = { cooks: 2, open: true }, factor = 1, cat = 'All', outletCooks = [];
   let outlet = OUTLETS.includes(localStorage.getItem('cafeq.outlet')) ? localStorage.getItem('cafeq.outlet') : OUTLETS[0];
   const tray = new Map(); // item id -> qty
   const seenStatus = new Map();
@@ -183,6 +183,7 @@ async function start() {
     try {
       if (what === '*' || what === 'menu_items') ({ data: menu } = await sb.from('menu_items').select('*').order('sort'));
       if (what === '*' || what === 'settings') ({ data: [settings] } = await sb.from('settings').select('*'));
+      if (what === '*') ({ data: outletCooks } = await sb.from('outlet_settings').select('*'));
       if (what === '*' || what === 'orders') { orders = await todaysOrders(); factor = await rpc('speed_factor'); }
       if (what === '*' || what === 'orders') Object.assign(me, await rpc('me', { p_token: me.token }));
       render();
@@ -199,7 +200,8 @@ async function start() {
     const q = active();
     let load = 0;
     for (const o of q) load += o.status === 'preparing' ? Math.max(o.prep_min - (Date.now() - new Date(o.started_at)) / 60000, 0.5) : +o.prep_min;
-    return Math.max(1, Math.round(((load + extra) / settings.cooks) * factor + 1));
+    const c = (outletCooks || []).find((x) => x.outlet === outlet)?.cooks || settings.cooks;
+    return Math.max(1, Math.round(((load + extra) / c) * factor + 1));
   }
 
   function renderPulse() {
