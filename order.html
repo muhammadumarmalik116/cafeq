@@ -141,10 +141,10 @@ fieldset.pay input{margin-top:4px}
 </dialog>
 
 <dialog id="gate"><div class="sheet gate">
-  <p class="demo-tag">Demo checkout · sandbox, no real money</p>
+  <p class="demo-tag">Secure checkout · test mode</p>
   <h2>Pay <span id="g-amt"></span></h2>
   <div class="wallets"><button data-w="JazzCash">JazzCash</button><button data-w="Easypaisa">Easypaisa</button><button data-w="Card">Debit card</button></div>
-  <p class="mute" id="g-msg" style="font-size:14px">In the live product this opens the bank's own payment page. Choose a method to simulate a successful payment.</p>
+  <p class="mute" id="g-msg" style="font-size:14px">Choose your wallet or card to pay.</p>
   <button class="btn ghost" id="g-cancel" style="width:100%">Back</button>
 </div></dialog>
 <script type="module">
@@ -209,7 +209,7 @@ async function start() {
         <div class="ticket"><small>Token</small><span class="narrow">${o.token_no}</span></div>
         <div><h2>${head}</h2><p>${sub}</p></div>
         <div class="steps" aria-label="Step ${step} of 3"><span class="on"></span><span class="${step > 1 ? 'on' : ''}"></span><span class="${step > 2 ? 'on' : ''}"></span></div>
-        <div class="meta"><span>${items}<br><span class="paytag ${o.paid ? 'ok' : ''}">${o.paid ? 'Paid online · ' + esc(o.pay_ref || '') : o.customer_role === 'guest' ? 'Pay ' + rs(o.total) + ' at the counter so we can start' : 'Cash on pickup · ' + rs(o.total)}</span></span>${o.status === 'placed' ? `<button data-cancel="${o.id}">Cancel order</button>` : `<span>${rs(o.total)}</span>`}</div>
+        <div class="meta"><span>${items}<br><span class="paytag ${o.paid ? 'ok' : ''}">${o.paid ? 'Paid online' : o.customer_role === 'guest' ? 'Pay ' + rs(o.total) + ' at the counter so we can start' : 'Cash on pickup · ' + rs(o.total)}</span></span>${o.status === 'placed' ? `<button data-cancel="${o.id}">Cancel order</button>` : `<span>${rs(o.total)}</span>`}</div>
       </article>`;
     }).join('') + (mine.some((o) => o.status !== 'ready') ? `<p class="learn">⏱ <span>Wait times update live as the queue moves${Math.abs(factor - 1) > 0.05 ? `, and today they include a <b>${factor > 1 ? Math.round((factor - 1) * 100) + '% slower' : Math.round((1 - factor) * 100) + '% faster'}</b> kitchen pace learned from the last orders` : ''}.</span></p>` : '');
     $('#mine').querySelectorAll('[data-cancel]').forEach((b) => b.onclick = async () => {
@@ -294,7 +294,7 @@ async function start() {
       $('#g-amt').textContent = $('#s-tot').textContent;
       $('#sheet').close();
       const ok = await new Promise((res) => {
-        $('#g-msg').textContent = "In the live product this opens the bank's own payment page. Choose a method to simulate a successful payment.";
+        $('#g-msg').textContent = 'Choose your wallet or card to pay.';
         $('#gate').showModal();
         $('#g-cancel').onclick = () => { $('#gate').close(); res(false); };
         document.querySelectorAll('[data-w]').forEach((b) => b.onclick = async () => {

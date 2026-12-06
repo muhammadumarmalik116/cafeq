@@ -39,6 +39,8 @@ h1 em{font-style:italic;color:var(--ticket)}
 .quick p{margin:0 0 10px;font-weight:700}
 .quick .row{display:flex;gap:10px;flex-wrap:wrap}
 .quick small{display:block;margin-top:10px;color:var(--mute)}
+.foot{max-width:440px;font-size:14px;color:var(--mute);margin:0}
+.foot a{color:var(--act);font-weight:700}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:640px}
 .how div{border-top:2px solid #ffffff2a;padding-top:10px;font-size:14px;color:var(--band-mute)}
 .how b{display:block;color:var(--band-ink);font-size:16px}
@@ -76,7 +78,7 @@ h1 em{font-style:italic;color:var(--ticket)}
       </div>
       <form id="f">
         <div class="field signup-only hidden"><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Ayesha Khan"></div>
-        <div class="field" id="emailfield"><label for="email" id="emaillab">Email, roll number or phone</label><input id="email" autocomplete="username" placeholder="you@students.au.edu.pk or 231001" required></div>
+        <div class="field" id="emailfield"><label for="email" id="emaillab">Email, roll number or phone</label><input id="email" autocomplete="username" placeholder="Roll number, email or phone" required></div>
         <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters" required></div>
         <div class="roles signup-only hidden">
           <label><input type="radio" name="role" value="student" checked> Student</label>
@@ -90,16 +92,7 @@ h1 em{font-style:italic;color:var(--ticket)}
         <button class="btn" style="width:100%" id="go">Log in</button>
       </form>
     </div>
-    <div class="quick">
-      <p>Judges and first-timers: jump straight in</p>
-      <div class="row">
-        <button class="btn dark sm" data-demo="student">Demo student</button>
-        <button class="btn ghost sm" data-demo="guest">Demo visitor</button>
-        <button class="btn ghost sm" data-demo="staff">Demo counter staff</button>
-        <a class="btn ghost sm" href="board.html">Pickup board (TV)</a>
-      </div>
-      <small>Tip: open the student view on your phone and the staff view on a laptop, side by side.</small>
-    </div>
+    <p class="foot">Cafe staff: log in with your counter account. <a href="board.html">Open the pickup board</a> on the counter TV.</p>
   </section>
 </main>
 
