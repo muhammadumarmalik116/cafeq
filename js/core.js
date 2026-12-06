@@ -84,7 +84,7 @@ export function live(tables, onChange) {
     if (dot) dot.dataset.on = status === 'SUBSCRIBED' ? '1' : '0';
   });
   // Safety net: refresh every 20 s in case the socket drops on campus Wi-Fi.
-  setInterval(() => onChange('*'), 20000);
+  setInterval(() => { if (!document.hidden) onChange('*'); }, 4000);
   return ch;
 }
 

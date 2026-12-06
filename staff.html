@@ -89,7 +89,7 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
     <div class="stat"><span class="narrow" id="s-avg">–</span><small>Avg order to ready today</small></div>
     <div class="stat"><span class="narrow" id="s-done">0</span><small>Served today</small></div>
     <div class="stat"><span class="narrow" id="s-rev">Rs 0</span><small>Collected today</small></div>
-    <div class="stat"><div class="cooks"><button id="c-">−</button><span class="narrow" id="s-cooks" style="font-size:34px;color:#fff">2</span><button id="c+">+</button></div><small>Cooks on shift</small></div>
+    <div class="stat"><div class="cooks"><button id="cminus">−</button><span class="narrow" id="s-cooks" style="font-size:34px;color:#fff">2</span><button id="cplus">+</button></div><small>Cooks on shift</small></div>
   </div>
   <div class="insight" id="insight"></div>
 </header>
@@ -208,8 +208,8 @@ async function start() {
     $('#lanes').querySelectorAll('[data-paid]').forEach((b) => b.onclick = () => act('set_paid', { p_order: b.dataset.paid, p_paid: !b.classList.contains('y') }));
   }
 
-  $('#c-').onclick = () => act('set_cooks', { p_cooks: settings.cooks - 1 });
-  $('#c+').onclick = () => act('set_cooks', { p_cooks: settings.cooks + 1 });
+  $("#cminus").onclick = () => act('set_cooks', { p_cooks: settings.cooks - 1 });
+  $("#cplus").onclick = () => act('set_cooks', { p_cooks: settings.cooks + 1 });
   $('#openbtn').onclick = () => act('set_open', { p_open: !settings.open }, settings.open ? 'New orders paused' : 'Taking orders again');
 
   const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }); };
