@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2a1810">
+<meta name="theme-color" content="#1f3d2b">
 <title>CafeQ · Counter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffc933'/><text x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='900' fill='%232a1810'>Q</text></svg>">
+<link rel="icon" href="img/favicon.png">
 <style>
 header{background:var(--espresso);color:var(--band-ink);padding:16px max(2.5vw,16px)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
@@ -19,14 +19,14 @@ header{background:var(--espresso);color:var(--band-ink);padding:16px max(2.5vw,1
 .hb{height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff3a;background:#ffffff12;color:var(--band-ink);font-weight:600;white-space:nowrap}
 .hb:hover{background:#ffffff26}
 .hb[aria-pressed=true]{background:var(--band-ink);color:var(--espresso)}
-.hb.stop{border-color:#ff8a78;color:#ffb3a6}
+.hb.stop{border-color:#ff8a78;color:#f0b8a8}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 20px;margin-top:16px}
 .stat{border-top:1px solid #ffffff2e;padding-top:8px}
 .stat .narrow{font-size:34px;line-height:1;color:#fff;display:block}
 .stat small{color:var(--band-mute);font-size:13px}
 .cooks{display:flex;align-items:center;gap:8px}
 .cooks button{width:32px;height:32px;border-radius:8px;border:1px solid #ffffff3a;background:#ffffff12;color:#fff;font-weight:800;font-size:18px}
-.insight{margin-top:14px;background:#ffc93318;border:1px solid #ffc93355;color:#ffe6a3;border-radius:12px;padding:10px 14px;font-size:14px}
+.insight{margin-top:14px;background:#d9bc7818;border:1px solid #d9bc7855;color:#ecdcae;border-radius:12px;padding:10px 14px;font-size:14px}
 .insight b{color:var(--ticket)}
 
 main{padding:16px max(2.5vw,16px) 40px;display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
@@ -49,8 +49,8 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 .lane h2{margin:0 0 12px;display:flex;align-items:center;gap:8px;font-size:17px}
 .lane h2 i{width:12px;height:12px;border-radius:50%}
 .lane h2 .narrow{margin-left:auto;font-size:24px}
-.slip{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line),0 4px 14px #2a18100d;border-left:6px solid var(--c);animation:in .35s ease-out}
-@keyframes in{from{transform:translateY(-8px);opacity:0;background:#fff4cf}}
+.slip{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line),0 4px 14px #1f3d2b0d;border-left:6px solid var(--c);animation:in .35s ease-out}
+@keyframes in{from{transform:translateY(-8px);opacity:0;background:#f6edd3}}
 .slip .row{display:flex;align-items:baseline;gap:10px}
 .slip .tok{font-size:40px;line-height:1}
 .slip .nm{font-weight:700}
@@ -59,7 +59,7 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 .slip ul{margin:8px 0;padding:0;list-style:none;font-weight:600}
 .slip li{padding:2px 0}
 .slip li b{display:inline-block;min-width:28px;color:var(--act)}
-.slip .note{background:#fff4cf;border-radius:8px;padding:6px 10px;font-size:14px;margin-bottom:8px}
+.slip .note{background:#f6edd3;border-radius:8px;padding:6px 10px;font-size:14px;margin-bottom:8px}
 .slip .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .slip .acts .btn{flex:1}
 .slip .x{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px}
@@ -69,9 +69,9 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 .who2{font-size:12px;color:var(--mute);font-weight:600}
 .badge{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:6px;padding:3px 8px}
 .badge.paid{background:#d7f5e3;color:var(--ready)}
-.badge.cash{background:#fff0c7;color:#8a5a00}
+.badge.cash{background:#f3e7c4;color:#7a5c14}
 .badge.first{background:#ffe1dc;color:var(--late)}
-.empty{color:var(--mute);font-size:14px;text-align:center;padding:30px 10px;border:2px dashed #2a18101c;border-radius:12px}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:30px 10px;border:2px dashed #1f3d2b1c;border-radius:12px}
 .tabsm{display:none}
 @media (max-width:1000px){main{grid-template-columns:1fr}aside{position:static}}
 @media (max-width:760px){.lanes{grid-template-columns:1fr}.lane:not(.on){display:none}.tabsm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.tabsm button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700}.tabsm button[aria-pressed=true]{background:var(--espresso);color:#fff}}
@@ -80,7 +80,7 @@ aside p.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 <body>
 <header>
   <div class="top">
-    <div class="logo"><b>Q</b>CafeQ <span>Counter · <span id="who"></span></span></div>
+    <div class="logo"><img src="img/logo.png" alt="" width="40" height="40">CafeQ <span>Counter · <span id="who"></span></span></div>
     <span class="live"><i id="livedot"></i>Live</span>
     <span class="clock narrow" id="clock"></span>
     <button class="hb" id="openbtn"></button>

@@ -1,12 +1,12 @@
 /* CafeQ visual language
    IDEA: the paper token ticket you tear off at a cafe counter, now on your phone and on the staff rail.
-   COLOUR: espresso band #2a1810, warm paper ground, ticket yellow #ffc933, chilli red for actions,
+   COLOUR: espresso band #1f3d2b, warm paper ground, ticket yellow #d9bc78, chilli red for actions,
            amber for preparing, green for ready.
    TYPE: Archivo Narrow for token numbers, Archivo for everything else. */
 :root{
-  --espresso:#2a1810; --espresso-2:#3b2419; --paper:#fbf6f0; --ground:#f1e8de; --card:#ffffff;
-  --ink:#1d140f; --mute:#6d5d53; --line:#e6d9cc; --ticket:#ffc933; --act:#d6402b; --act-dk:#b8321f;
-  --prep:#d98a05; --ready:#1d8a52; --late:#c4161c; --band-ink:#f6eee8; --band-mute:#cdb8a8;
+  --espresso:#1f3d2b; --espresso-2:#2b5039; --paper:#f8f5ef; --ground:#efe9dd; --card:#ffffff;
+  --ink:#14231a; --mute:#5f6b62; --line:#e2dac8; --ticket:#d9bc78; --act:#2f6b45; --act-dk:#24573a;
+  --prep:#b07d1a; --ready:#1d8a52; --late:#c4161c; --band-ink:#f6f1e4; --band-mute:#c9bf9f;
   --r:16px;
 }
 *{box-sizing:border-box;min-width:0}
@@ -55,3 +55,10 @@ button{cursor:pointer}
 .toast.bad{background:var(--late)}
 .toast.good{background:var(--ready)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Brand: forest green + brass, from the CafeQ logo */
+:root{--brass:#b8964a}
+.logo img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 1.5px var(--brass);flex:none}
+.logo{font-family:Fraunces,Georgia,serif;font-weight:600!important;letter-spacing:-.01em!important}
+header{border-bottom:2px solid var(--brass)}
+.ticket{background:linear-gradient(160deg,#e3c98c,#c9a65c)}

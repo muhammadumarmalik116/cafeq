@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2a1810">
+<meta name="theme-color" content="#1f3d2b">
 <title>CafeQ · Order</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffc933'/><text x='16' y='23' font-size='18' text-anchor='middle' font-family='Arial' font-weight='900' fill='%232a1810'>Q</text></svg>">
+<link rel="icon" href="img/favicon.png">
 <style>
 body{background:var(--ground)}
 .app{max-width:480px;margin:0 auto;min-height:100svh;background:var(--paper);padding-bottom:120px;position:relative}
-@media(min-width:600px){.app{box-shadow:0 0 0 1px var(--line),0 30px 80px #2a18101f}}
+@media(min-width:600px){.app{box-shadow:0 0 0 1px var(--line),0 30px 80px #1f3d2b1f}}
 header{background:var(--espresso);color:var(--band-ink);padding:14px 16px 18px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;letter-spacing:-.03em}
 .logo b{background:var(--ticket);color:var(--espresso);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:16px}
-.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--band-mute)}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--band-mute);white-space:nowrap}
+@media (max-width:420px){.who #hello{display:none}}
 .who button{background:transparent;border:1px solid #ffffff38;color:var(--band-ink);border-radius:999px;padding:6px 12px;font-size:13px}
 .pulse{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .pulse div{border-top:1px solid #ffffff2e;padding-top:6px}
@@ -38,7 +39,7 @@ header{background:var(--espresso);color:var(--band-ink);padding:14px 16px 18px}
 .steps span{height:6px;border-radius:3px;background:#ffffff26}
 .steps span.on{background:var(--ticket)}
 .order .meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--band-mute);border-top:1px dashed #ffffff30;padding-top:10px;flex-wrap:wrap}
-.order .meta button{background:transparent;border:0;color:#ffb3a6;text-decoration:underline;padding:0;font-size:14px}
+.order .meta button{background:transparent;border:0;color:#f0b8a8;text-decoration:underline;padding:0;font-size:14px}
 .order.ready{background:var(--ready);animation:glow 1.6s ease-in-out infinite}
 .order.ready p,.order.ready .meta{color:#e3fff0}
 @keyframes glow{50%{box-shadow:0 0 0 6px #1d8a5233}}
@@ -64,31 +65,31 @@ h3.sec{margin:18px 16px 4px;font-size:13px;text-transform:uppercase;letter-spaci
 .out .ico,.out h4,.out .m{opacity:.45}
 .so{font-size:12px;font-weight:800;color:var(--late);text-transform:uppercase;letter-spacing:.06em}
 
-.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#fbf6f000,var(--paper) 35%);z-index:5}
-.cta{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--act);color:#fff;font-weight:800;font-size:17px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:12px;box-shadow:0 10px 30px #d6402b55}
+.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#f8f5ef00,var(--paper) 35%);z-index:5}
+.cta{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--act);color:#fff;font-weight:800;font-size:17px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:12px;box-shadow:0 10px 30px #2f6b4555}
 .cta small{font-weight:600;opacity:.85}
 
 /* review sheet */
 dialog{border:0;padding:0;border-radius:24px 24px 0 0;width:100%;max-width:480px;margin:auto auto 0;background:var(--paper);max-height:90svh}
-dialog::backdrop{background:#1d140f99}
+dialog::backdrop{background:#14231a99}
 .sheet{padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
 .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:12px 0}
 .est{background:var(--ticket);color:var(--espresso);border-radius:12px;padding:10px 14px;font-weight:700;margin:6px 0 14px}
 .hist{padding:8px 16px 0}
-.dues{margin:12px 16px 0;background:#fff4cf;border:1px solid #f0d48a;border-radius:14px;padding:10px 14px;font-size:14px}
+.dues{margin:12px 16px 0;background:#f6edd3;border:1px solid #d9c48e;border-radius:14px;padding:10px 14px;font-size:14px}
 .dues b{font-size:16px}
 .dues.warn{background:#ffe1dc;border-color:#f3a99c}
 fieldset.pay{border:0;padding:0;margin:0 0 14px;display:grid;gap:8px}
 fieldset.pay legend{font-weight:700;font-size:14px;margin-bottom:6px}
 fieldset.pay label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
-fieldset.pay label:has(input:checked){border-color:var(--espresso);background:#2a18100a}
+fieldset.pay label:has(input:checked){border-color:var(--espresso);background:#1f3d2b0a}
 fieldset.pay label.off{opacity:.45;pointer-events:none}
 fieldset.pay small{display:block;color:var(--mute);font-size:13px}
 fieldset.pay input{margin-top:4px}
 .gate{text-align:center}
-.demo-tag{display:inline-block;background:#ffe9a8;color:#7a4b00;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;margin:0 0 6px}
+.demo-tag{display:inline-block;background:#efe1b8;color:#6b5317;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;margin:0 0 6px}
 .wallets{display:grid;gap:8px;margin:14px 0}
 .wallets button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:16px}
 .wallets button:hover{border-color:var(--espresso)}
@@ -101,7 +102,7 @@ fieldset.pay input{margin-top:4px}
 <div class="app">
   <header>
     <div class="top">
-      <div class="logo"><b>Q</b>CafeQ</div>
+      <div class="logo"><img src="img/logo.png" alt="" width="40" height="40">CafeQ</div>
       <div class="who"><span class="live"><i id="livedot"></i>Live</span><span id="hello"></span><button id="out">Log out</button></div>
     </div>
     <div class="pulse" aria-label="Cafe right now">
@@ -279,7 +280,7 @@ async function start() {
     const forceOnline = me.no_shows >= 2;
     const cash = document.querySelector('[name=pay][value=cash]');
     cash.closest('label').classList.toggle('off', forceOnline);
-    if (forceOnline) document.querySelector('[name=pay][value=online]').checked = true;
+    document.querySelector(`[name=pay][value=${forceOnline ? 'online' : 'cash'}]`).checked = true;
     $('#cashhint').textContent = forceOnline ? 'Not available after 2 missed pickups this week.'
       : me.role === 'guest' ? 'Visitors pay at the counter first, then we start cooking.'
       : 'Pay when you collect. Not collected or not paid goes on your fee challan.';
