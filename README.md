@@ -139,6 +139,10 @@ Student / visitor phone ─┐                          ┌─ Staff laptop (sta
 5. Automatic monthly export of dues into the university's fee system.
 6. A smarter forecast driven by the real class timetable, with pre-cooking for the rush.
 
+## Team
+
+Built by **Muhammad Umar Malik**, **Amina Zulfiqar**, **Farzeen Mumtaz** and **Daniya Abbasi** for Air Webathon '26. Muhammad Umar Malik presented the live demo. The app was built with an AI coding assistant, with the team deciding what to build and how it should work.
+
 ## Business model
 
 Campus cafes pay a monthly subscription per outlet. Students use it free. The cafe serves more orders in the same rush with the same staff and loses fewer walk-aways.
