@@ -139,9 +139,17 @@ Student / visitor phone ─┐                          ┌─ Staff laptop (sta
 5. Automatic monthly export of dues into the university's fee system.
 6. A smarter forecast driven by the real class timetable, with pre-cooking for the rush.
 
+## Recognition
+
+Our team, **Errors 404**, received a **Certificate of Participation** for the Webathon at Air Hackathon, Air Nexus 2026, Air University.
+
+<p align="center">
+  <img src="docs/certificate-of-participation.jpg" alt="Certificate of Participation awarded to team Errors 404 for the Webathon at Air Hackathon, Air Nexus 2026, Air University" width="640">
+</p>
+
 ## Team
 
-Built by **Muhammad Umar Malik**, **Amina Zulfiqar**, **Farzeen Mumtaz** and **Daniya Abbasi** for Air Webathon '26. Muhammad Umar Malik presented the live demo. The app was built with an AI coding assistant, with the team deciding what to build and how it should work.
+Built for Air Webathon '26 by team **Errors 404**: **Muhammad Umar Malik**, **Amina Zulfiqar**, **Farzeen Mumtaz** and **Daniya Abbasi**. Muhammad Umar Malik presented the live demo. The app was built with an AI coding assistant, with the team deciding what to build and how it should work.
 
 ## Business model
 
